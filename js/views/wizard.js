@@ -23,7 +23,7 @@ const companyId = () => state.actor.id;
 /** Start the wizard, fresh or from an existing draft or rejected campaign, and open it. */
 export function startWizard({ creativeId = null, campaignId = null } = {}) {
   const existing = campaignId ? campaign(campaignId) : null;
-  const start = addDays(today(), 3);
+  const start = today();
   if (existing) {
     state.wizard = {
       id: existing.id, companyId: existing.companyId, step: existing.creativeId && creative(existing.creativeId) ? 2 : 1,
@@ -290,7 +290,7 @@ const wizardView = {
   title: () => tr('Νέα καμπάνια', 'New campaign'),
   render() {
     if (!wiz() || wiz().companyId !== companyId()) {
-      const start = addDays(today(), 3);
+      const start = today();
       state.wizard = { id: null, companyId: companyId(), step: 1, creativeId: null, screenIds: [], freq: 4, start, end: addDays(start, 27), name: '', attest: {}, filters: { region: 'all', tier: 'all', position: 'all', freeOnly: false } };
     }
     const w = wiz();

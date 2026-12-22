@@ -393,12 +393,11 @@ body.is-player { background: #000; overflow: hidden; }
 .playerpage--missing { align-items: center; justify-content: center; }
 .playerpage__msg { text-align: center; display: grid; gap: 1rem; justify-items: center; padding: 2rem; }
 @media (max-width: 52rem) {
-  .playerpage { --bar: 7.5rem; }
-  .playerpage__bar { flex-wrap: wrap; }
-  .playerpage__now { order: 3; flex: 1 1 100%; padding-left: 0; border-left: 0; }
-  .playerpage__count { order: 4; }
-  .playerpage__controls { margin-left: auto; }
+  .playerpage { --bar: 11rem; }
+  .playerpage__bar { flex-wrap: wrap; row-gap: .4rem; align-content: center; }
   .playerpage__where { flex: 1; }
+  .playerpage__now { order: 3; flex: 1 1 100%; padding-left: 0; border-left: 0; }
+  .playerpage__controls { order: 4; }
+  .playerpage__count { order: 5; margin-left: auto; white-space: normal; text-align: right; }
   .playerpage__bar .btn { min-width: 0; }
-  .playerpage__bar .btn span { display: none; }
 }

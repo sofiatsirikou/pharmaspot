@@ -59,7 +59,7 @@ export const adminHome = {
         <p class="lede">${esc(tr('Η εικόνα του δικτύου σήμερα: οθόνες, πληρότητα, καμπάνιες και έσοδα.', 'The state of the network today: screens, occupancy, campaigns and revenue.'))}</p>
       </div></header>
       ${queue.length ? `<div class="note note--warn">${icon('shield')}<div><b>${esc(count(queue.length, 'καμπάνια περιμένει', 'καμπάνιες περιμένουν', 'campaign is waiting', 'campaigns are waiting'))}</b> ${esc(tr('τον έλεγχό σου.', 'for your review.'))} <a href="#/review">${esc(tr('Άνοιξε την ουρά ελέγχου', 'Open the review queue'))}</a></div></div>` : ''}
-      <dl class="figures">
+      <dl class="figures figures--4">
         ${figure(tr('Φαρμακεία', 'Pharmacies'), num(state.pharmacies.length))}
         ${figure(tr('Οθόνες', 'Screens'), num(all.length), tr(`A ${tiers.A}, B ${tiers.B}, C ${tiers.C}`, `A ${tiers.A}, B ${tiers.B}, C ${tiers.C}`))}
         ${figure(tr('Καμπάνιες στον αέρα', 'Campaigns on air'), num(live.length), tr(`σε ${busy} οθόνες`, `on ${busy} screens`))}

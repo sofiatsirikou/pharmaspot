@@ -343,7 +343,7 @@ export const HEALTH_TIPS = [
   { title: ['Πλύνε τα χέρια σου', 'Wash your hands'], text: ['Σαπούνι και νερό για 20 δευτερόλεπτα, πριν από κάθε γεύμα.', 'Soap and water for 20 seconds, before every meal.'], icon: 'drop' },
   { title: ['Πιες νερό', 'Drink water'], text: ['Έχε ένα μπουκάλι κοντά σου και πίνε τακτικά μέσα στη μέρα.', 'Keep a bottle nearby and drink regularly through the day.'], icon: 'glass' },
   { title: ['Περπάτησε 30 λεπτά', 'Walk for 30 minutes'], text: ['Λίγη κίνηση κάθε μέρα κάνει καλό στην καρδιά και στη διάθεση.', 'A little movement every day is good for the heart and the mood.'], icon: 'walk' },
-  { title: ['Μέτρησε την πίεσή σου', 'Check your blood pressure'], text: ['Μία μέτρηση τον χρόνο είναι ένα καλό ξεκίνημα. Ρώτησε στο ταμείο.', 'One reading a year is a good start. Ask at the counter.'], icon: 'heart' },
+  { title: ['Μέτρησε την πίεσή σου', 'Check your blood pressure'], text: ['Μία μέτρηση τον χρόνο είναι ένα καλό ξεκίνημα, ακόμη κι αν νιώθεις καλά.', 'One reading a year is a good start, even if you feel well.'], icon: 'heart' },
   { title: ['Κοιμήσου αρκετά', 'Get enough sleep'], text: ['Οι περισσότεροι ενήλικες χρειάζονται 7 έως 8 ώρες ύπνο.', 'Most adults need 7 to 8 hours of sleep.'], icon: 'moon' },
   { title: ['Ρώτησε τον φαρμακοποιό σου', 'Ask your pharmacist'], text: ['Πες του ποια φάρμακα παίρνεις ήδη, πριν ξεκινήσεις κάτι νέο.', 'Tell them which medicines you already take before you start a new one.'], icon: 'cross' },
 ];

@@ -272,7 +272,15 @@ function coachPanel() {
     <p class="field__hint">${esc(tr('Σταθεροί κανόνες με βάρη. Δεν είναι μοντέλο τεχνητής νοημοσύνης.', 'Fixed rules with weights. It is not an AI model.'))}</p>`;
 }
 
+/** The "Book screens" button: enabled only while the spot can really be booked. */
+function bookButton() {
+  const ready = bookable(draft);
+  const reason = { errors: tr('Διόρθωσε πρώτα τα σφάλματα κανόνων.', 'Fix the rule errors first.'), incomplete: tr('Συμπλήρωσε τίτλο και, αν χρειάζεται, βίντεο.', 'Add a headline and, where needed, a video.') }[ready.reason] || '';
+  return `<button type="button" class="btn btn--primary" data-action="ed-book" ${ready.ok ? '' : `disabled title="${esc(reason)}"`}>${icon('megaphone')}${esc(tr('Κλείσε οθόνες', 'Book screens'))}</button>`;
+}
+
 function updatePanels(root = document) {
+  setRegion('ed-book', bookButton());
   setRegion('ed-preview', previewHtml());
   setRegion('ed-compliance', compliancePanel());
   setRegion('ed-coach', coachPanel());
@@ -446,8 +454,6 @@ const editorView = {
       Object.assign(view, { orientation: 'landscape', playing: false, scene: 1, saved: true });
     }
     const template = templateById(draft.template);
-    const ready = bookable(draft);
-    const reason = { errors: tr('Διόρθωσε πρώτα τα σφάλματα κανόνων.', 'Fix the rule errors first.'), incomplete: tr('Συμπλήρωσε τίτλο και, αν χρειάζεται, βίντεο.', 'Add a headline and, where needed, a video.'), blocked: '' }[ready.reason] || '';
     return `
       <a class="crumb" href="#/studio">${icon('chevron-left')}${esc(tr('Στούντιο', 'Studio'))}</a>
       <header class="edhead">
@@ -458,7 +464,7 @@ const editorView = {
         <span class="edhead__saved" data-region="ed-saved" aria-live="polite">${savedLabel()}</span>
         <div class="page__actions">
           <button type="button" class="btn" data-action="studio-duplicate" data-id="${esc(draft.id)}">${icon('copy')}${esc(tr('Αντίγραφο', 'Duplicate'))}</button>
-          <button type="button" class="btn btn--primary" data-action="ed-book" ${ready.ok ? '' : `disabled title="${esc(reason)}"`}>${icon('megaphone')}${esc(tr('Κλείσε οθόνες', 'Book screens'))}</button>
+          <span data-region="ed-book">${bookButton()}</span>
         </div>
       </header>
       <div class="editor">

@@ -134,6 +134,8 @@ input[type='color'] { width: 2.5rem; height: 2.5rem; padding: 2px; border: 1px s
 /* ------------------------------------------------------------ figures and ledgers */
 
 .figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0; border-top: 1px solid var(--line-strong); }
+.figures--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 44rem) { .figures--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .figure { padding: .85rem 1rem .9rem 0; border-bottom: 1px solid var(--line); }
 .figure dt { font-size: .8125rem; color: var(--ink-2); }
 .figure dd { font-size: 1.625rem; font-weight: 560; font-variation-settings: 'FLAR' 100; line-height: 1.2; letter-spacing: -0.01em; margin-top: .15rem; }

@@ -57,7 +57,7 @@ function calculator() {
       </div>
       <div class="field"><span class="field__label" id="calc-freq-label">${esc(tr('Προβολές την ώρα', 'Plays an hour'))}</span><div class="seg" role="radiogroup" aria-labelledby="calc-freq-label">${seg('freq', FREQUENCIES, '')}</div></div>
       <div class="field"><span class="field__label" id="calc-dur-label">${esc(tr('Διάρκεια σποτ', 'Spot length'))}</span><div class="seg" role="radiogroup" aria-labelledby="calc-dur-label">${seg('duration', DURATIONS, '″')}</div></div>
-      ${number('weeks', esc(tr('Εβδομάδες', 'Weeks')))}
+      <div class="formgrid formgrid--3">${number('weeks', esc(tr('Εβδομάδες', 'Weeks')))}</div>
     </div>
     <div class="calc__result" data-region="calc-result" aria-live="polite">${calcResult()}</div>
   </div>`;
