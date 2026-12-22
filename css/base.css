@@ -136,16 +136,22 @@ table { border-collapse: collapse; width: 100%; }
 
 .top__tools { display: flex; align-items: center; gap: .4rem; margin-left: auto; flex: none; }
 
+/* Who is signed in, with the way out next to it. */
 .who {
   display: inline-flex; align-items: center; gap: .6rem; text-align: left;
-  padding: .3rem .7rem .3rem .35rem; border: 1px solid var(--line-strong); border-radius: 2rem; background: var(--surface); cursor: pointer; max-width: 19rem;
+  padding: .2rem .2rem .2rem .35rem; border: 1px solid var(--line-strong); border-radius: 2rem; background: var(--surface); max-width: 24rem;
 }
-.who:hover { border-color: var(--role); background: var(--role-tint); }
 .who__text { display: grid; line-height: 1.15; min-width: 0; }
 .who__role { font-size: .75rem; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .who__name { font-size: .9375rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.who__swap { color: var(--ink-3); display: inline-flex; align-items: center; gap: .3rem; font-size: .8125rem; white-space: nowrap; }
-@media (max-width: 92rem) { .who__swap span { display: none; } .who { max-width: 16rem; } }
+.who__out {
+  display: inline-flex; align-items: center; gap: .35rem; flex: none; min-height: 2.1rem; padding: .2rem .75rem .2rem .6rem;
+  border: 0; border-left: 1px solid var(--line); border-radius: 0 2rem 2rem 0; background: none; color: var(--ink-2);
+  font: inherit; font-size: .8125rem; font-weight: 600; white-space: nowrap; cursor: pointer;
+}
+.who__out:hover { background: var(--role-tint); color: var(--ink); }
+/* Between these widths the section links share the row, so the button keeps only its icon. */
+@media (min-width: 74.01rem) and (max-width: 92rem) { .who__out span { display: none; } .who__out { padding-inline: .6rem .7rem; } .who { max-width: 17rem; } }
 
 .langbtn__short { display: none; }
 
@@ -193,9 +199,9 @@ table { border-collapse: collapse; width: 100%; }
   :root { --header-h: 3.25rem; }
 }
 @media (max-width: 40rem) {
-  .who { padding: .2rem; border-radius: 2rem; }
-  .who__text, .who__swap span { display: none; }
-  .who__swap { padding-right: .35rem; }
+  .who { gap: .15rem; }
+  .who__text, .who__out span { display: none; }
+  .who__out { border-left: 0; padding-inline: .45rem .55rem; }
   .brand__name { font-size: 1.0625rem; }
   .langbtn__long { display: none; }
   .langbtn__short { display: inline; }

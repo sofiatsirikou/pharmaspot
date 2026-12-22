@@ -11,30 +11,49 @@ their screens and earn a fee. Before a spot can air, the platform checks it agai
 and EU advertising rules for products sold in pharmacies.
 
 It is a university project. Everything runs in the browser: there is no backend, no
-database and no account to create.
+database and no account to create. You sign in with one of the ready-made demo accounts.
 
 > All companies, pharmacies, products and figures in the demo are fictional.
 > The compliance check is a screening aid, not legal advice.
 
 ## A five-minute tour
 
-The demo has no login. A switcher in the header lets you act as one of 5 advertisers, one of
-28 pharmacies, or the network administrator. The interface is in Greek; the **English** button
-in the header switches everything.
+The site opens on the **sign-in page**. Each side of the marketplace has its own account and
+sees only its own pages:
 
-1. **Advertiser** (you start as *Kyklos Labs*): the overview shows a live screen playing your
-   spot. Open **Studio**, then the spot *Immuno Boost*: it breaks the rules on purpose. Use
-   "Remove the phrase" and the ad-coach fixes and watch it pass.
+| Account | E-mail | What it is |
+| --- | --- | --- |
+| Network administrator | `admin@pharmaspot.example` | owns the platform and sells the airtime: reviews every spot, sets the prices |
+| Advertiser (5 companies) | `marketing@<company>.example`, for example `marketing@kyklos.example` | buys airtime: makes spots, books screens, pays |
+| Pharmacy (28 pharmacies) | `<pharmacy>@farmakeia.example`, for example `volos@farmakeia.example` | approves what plays on its screens and earns a space fee |
+
+The password of every demo account is **`demo2026`**. You do not have to type any of this: the
+sign-in page lists the accounts, and "Fill in" writes the one you pick into the form. To
+change side, sign out (button next to the account name in the header) and sign in with another
+account. The interface is in Greek; the **English** button in the header switches everything.
+
+1. **Advertiser** (sign in as *Kyklos Labs*): the overview shows a live screen playing your
+   spot. Open **Studio** and any spot, then type a banned claim into the headline, for example
+   «θεραπεύει» ("cures"): the rule check flags it with its legal reference and the spot can no
+   longer be booked. "Remove the phrase" fixes it; the ad coach has one-click fixes too.
 2. **Studio > New spot**: try *Prescription-only medicine*. It is blocked, with the legal
    reference. Pick another category and a template; upload a picture or a video.
 3. **Book screens**: filter the network, select screens, change the frequency and the dates
    and watch the price move. Tick the attestations and submit.
-4. **Administrator**: open the review queue, look at the spot and the findings, approve.
-5. **Pharmacy** (for example one the campaign asked for): accept or decline the request.
+4. **Administrator** (sign out, sign in as the administrator): open the review queue, look at
+   the spot and the findings, approve.
+5. **Pharmacy** (sign in as one the campaign asked for): accept or decline the request.
 6. **Advertiser** again: pay (a demo payment), then open the player of a screen. Speed it up
    to 20× and see the plays being counted on the campaign page.
 
-"Reset demo data" (menu at the top right, and in the footer) brings everything back.
+Pages that wait for another side have a "sign in as …" shortcut that opens the sign-in form
+with that account filled in. "Reset demo data" (menu at the top right, and in the footer)
+brings everything back.
+
+**About the sign-in.** It is a demo. A static site has no server that could keep a password
+secret, so the accounts and their shared password are printed on the sign-in page. Signing in
+separates the three sides of the marketplace; it does not protect data. Nothing you type is
+sent anywhere, and the password is never written to storage.
 
 ## The idea and the business model
 
@@ -54,6 +73,11 @@ PharmaSpot sells **airtime with the rules built in**:
   its legal reference, and a person reviews every spot before any pharmacy sees it.
 
 ## Features by role
+
+### Everyone
+- **Sign-in page** with an e-mail and password form, the demo accounts, and a live pharmacy
+  screen. Each account opens only its own side; other pages redirect to its overview, and
+  without an account only the sign-in page and the screen player are open.
 
 ### Advertiser
 - **Overview**: a live screen playing your spot, key figures, and a to-do list (pay, fix a
@@ -166,6 +190,8 @@ reference. Text matching ignores Greek accents and letter case.
 Two more layers sit on top of the engine: the advertiser's attestations (things software cannot
 see, such as a marketing authorisation) and the administrator's review. The seeded campaign
 *Magnesium Night* shows why: it passes the automatic check and is still rejected by a person.
+Every ready-made spot in the demo passes the check; to see an error, type a banned claim into
+one of them (step 1 of the tour).
 
 The **Legal framework** page summarises the rules with links to the sources (Directive
 2001/83/EC, Joint Ministerial Decision 32221/2013, EOF guidance, Regulations 1924/2006,
@@ -192,8 +218,11 @@ node --test
 - Relative paths everywhere and hash routing (`#/home`, `#/studio` …), so the site works from
   `/<repo-name>/` on GitHub Pages and a refresh never returns a 404. `.nojekyll` is present.
 - All data lives in the browser. Demo data is seeded on the first visit and saved in
-  `localStorage` under the versioned key `pharmaspot:v1`. Uploaded pictures are scaled down and
-  stored as data URLs; uploaded videos go to IndexedDB.
+  `localStorage` under the versioned key `pharmaspot:v2` (data saved by an earlier version is
+  discarded). Uploaded pictures are scaled down and stored as data URLs; uploaded videos go to
+  IndexedDB.
+- Sign-in is checked by a pure module (`js/core/auth.js`) against the demo accounts, which are
+  derived from the demo data: one for the owner, one per company, one per pharmacy.
 - Campaign dates are seeded relative to today, and seeded campaigns you have not touched move
   with the calendar, so some campaigns are always live.
 - One renderer draws a spot everywhere: thumbnails, the editor preview and the screen player.
@@ -217,7 +246,7 @@ css/
   spot.css              the screen bezel and everything inside a spot
   views.css             page layouts
 js/
-  app.js                start-up, header, role switcher, language, rendering
+  app.js                start-up, header, account and sign-out, language, rendering
   router.js             hash routing
   i18n.js               Greek / English and number, money and date formats
   store.js              application state, localStorage, all actions
@@ -232,13 +261,15 @@ js/
     compliance.js       advertising rules per product category
     coach.js            readability rules and one-click fixes
     schedule.js         campaign phases, screen inventory, play loop
+    auth.js             demo accounts and the sign-in check
     templates.js        the 8 spot templates
     dates.js, text.js   helpers
   views/                one module per group of pages
-    home.js advertiser.js wizard.js studio.js network.js
+    login.js home.js advertiser.js wizard.js studio.js network.js
     pricing.js legal.js pharmacy.js admin.js playerview.js parts.js
 tests/                  node --test
   pricing.test.js compliance.test.js coach.test.js quality.test.js schedule.test.js
+  auth.test.js
 vendor/
   leaflet/              Leaflet 1.9.4 (BSD-2-Clause)
   fonts/                Commissioner (SIL OFL 1.1)
@@ -250,4 +281,5 @@ Every company, pharmacy, product, person and number in this demo is fictional; a
 to real ones is coincidental. The compliance check screens wording against rules that name it
 explicitly. It does not judge context, pictures or documents, the rules change, and it is not
 legal advice. Before real advertising airs anywhere, legal review is needed and, where the law
-requires it, notification to the National Organisation for Medicines (EOF).
+requires it, notification to the National Organisation for Medicines (EOF). The sign-in is a
+demo as well: it is not a security feature.

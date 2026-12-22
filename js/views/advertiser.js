@@ -191,8 +191,8 @@ function nextAction(c) {
   if (p === 'review') {
     return `<div class="nextbox"><h3>${esc(tr('Σε έλεγχο από την πλατφόρμα', 'In platform review'))}</h3>
       <p>${esc(tr('Ο διαχειριστής βλέπει το σποτ, τα ευρήματα του αυτόματου ελέγχου και τις δηλώσεις σου. Οι οθόνες κρατιούνται.', 'The administrator sees the spot, the findings of the automatic check and your attestations. The screens are held.'))}</p>
-      <div class="demohint">${icon('swap')}<span>${esc(tr('Στο demo παίζεις όλους τους ρόλους:', 'In the demo you play every role:'))}
-        <button type="button" class="linkbtn" data-action="pick-role" data-role="admin" data-id="admin" data-go="review/${esc(c.id)}">${esc(tr('έλεγξέ την ως διαχειριστής', 'review it as the administrator'))}</button></span></div></div>`;
+      <div class="demohint">${icon('login')}<span>${esc(tr('Στο demo έχεις και τον λογαριασμό του διαχειριστή:', 'In the demo you also have the administrator account:'))}
+        <button type="button" class="linkbtn" data-action="switch-account" data-role="admin" data-id="admin" data-go="review/${esc(c.id)}">${esc(tr('συνδέσου ως διαχειριστής για να την ελέγξεις', 'sign in as the administrator to review it'))}</button></span></div></div>`;
   }
   if (p === 'rejected') {
     return `<div class="nextbox nextbox--stop"><h3>${esc(tr('Απορρίφθηκε από τον διαχειριστή', 'Rejected by the administrator'))}</h3>
@@ -209,8 +209,8 @@ function nextAction(c) {
       ${d.pending ? esc(tr(` ${d.pending === 1 ? 'Ένα φαρμακείο δεν έχει' : d.pending + ' φαρμακεία δεν έχουν'} απαντήσει: αν πληρώσεις τώρα, ${d.pending === 1 ? 'βγαίνει' : 'βγαίνουν'} από το πλάνο.`, ` ${d.pending === 1 ? 'One pharmacy has' : d.pending + ' pharmacies have'} not answered: if you pay now, ${d.pending === 1 ? 'it drops' : 'they drop'} out of the plan.`)) : ''}</p>
       <p class="nextbox__amount">${money(payable.total)} <small>${esc(tr('με ΦΠΑ', 'incl. VAT'))}</small></p>
       <button type="button" class="btn btn--primary" data-action="campaign-pay" data-id="${esc(c.id)}" ${payable.screenCount ? '' : 'disabled'}>${icon('card')}${esc(tr('Πληρωμή', 'Pay'))}</button>
-      ${pendingPharmacy ? `<div class="demohint">${icon('swap')}<span>${esc(tr('Στο demo:', 'In the demo:'))}
-        <button type="button" class="linkbtn" data-action="pick-role" data-role="pharmacy" data-id="${esc(pendingPharmacy[0])}" data-go="requests">${esc(tr(`απάντησε ως ${L(state.pharmacies.find((x) => x.id === pendingPharmacy[0]).name)}`, `answer as ${L(state.pharmacies.find((x) => x.id === pendingPharmacy[0]).name)}`))}</button></span></div>` : ''}</div>`;
+      ${pendingPharmacy ? `<div class="demohint">${icon('login')}<span>${esc(tr('Στο demo:', 'In the demo:'))}
+        <button type="button" class="linkbtn" data-action="switch-account" data-role="pharmacy" data-id="${esc(pendingPharmacy[0])}" data-go="requests">${esc(tr(`συνδέσου ως ${L(state.pharmacies.find((x) => x.id === pendingPharmacy[0]).name)} για να απαντήσεις`, `sign in as ${L(state.pharmacies.find((x) => x.id === pendingPharmacy[0]).name)} to answer`))}</button></span></div>` : ''}</div>`;
   }
   if (p === 'scheduled') {
     const days = diffDays(today(), c.start);

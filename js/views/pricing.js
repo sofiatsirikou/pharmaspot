@@ -171,8 +171,8 @@ const pricingView = {
         ${qualitySection()}
       </section>
 
-      ${admin ? '' : `<p class="demohint" style="margin-top:2rem">${icon('swap')}<span>${esc(tr('Τις παραμέτρους τις αλλάζει ο διαχειριστής. Στο demo:', 'The administrator edits the parameters. In the demo:'))}
-        <button type="button" class="linkbtn" data-action="pick-role" data-role="admin" data-id="admin" data-go="pricing">${esc(tr('άλλαξέ τες ως διαχειριστής', 'edit them as the administrator'))}</button></span></p>`}`;
+      ${admin ? '' : `<p class="demohint" style="margin-top:2rem">${icon('login')}<span>${esc(tr('Τις παραμέτρους τις αλλάζει ο διαχειριστής. Στο demo:', 'The administrator edits the parameters. In the demo:'))}
+        <button type="button" class="linkbtn" data-action="switch-account" data-role="admin" data-id="admin" data-go="pricing">${esc(tr('συνδέσου ως διαχειριστής για να τις αλλάξεις', 'sign in as the administrator to edit them'))}</button></span></p>`}`;
   },
 };
 

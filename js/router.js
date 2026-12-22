@@ -8,7 +8,8 @@ let current = { path: 'home', params: {}, route: null, query: {} };
 /**
  * Register a route.
  * @param pattern e.g. 'campaigns/:id'
- * @param definition {view, roles?: string[], chrome?: boolean, nav?: string}
+ * @param definition {view, roles?: string[], chrome?: boolean, nav?: string, public?: boolean}
+ *   roles: who may open it when signed in; public: open without signing in.
  */
 export function route(pattern, definition) {
   const keys = [];

@@ -139,12 +139,13 @@ function buildCreatives() {
     }, { bg: '#1E1B3A', fg: '#FFFFFF', accent: '#B9A4F5' }, null,
     'Magnesium before bed. Deep sleep every night. One capsule after dinner. Sugar free. Ask your pharmacist.'),
 
-    creative('cr-immuno', 'kyklos', ['Immuno Boost (θέλει διόρθωση)', 'Immuno Boost (needs fixing)'], 'supplement', 'text-statement', 10, {
-      headline: 'Θεραπεύει το κρυολόγημα 100%!!',
-      body: 'ΤΟ ΜΟΝΟ ΠΟΥ ΧΡΕΙΑΖΕΣΑΙ ΦΕΤΟΣ ΤΟΝ ΧΕΙΜΩΝΑ. ΑΝΤΙΚΑΘΙΣΤΑ ΤΗ ΔΙΑΤΡΟΦΗ ΣΟΥ ΚΑΙ ΣΕ ΚΡΑΤΑ ΔΥΝΑΤΟ ΚΑΘΕ ΜΕΡΑ, ΟΛΟ ΤΟΝ ΧΡΟΝΟ, ΧΩΡΙΣ ΚΟΠΟ.',
-      productName: 'Kyklos Immuno Boost',
-    }, { bg: '#F2E36B', fg: '#FFFFFF', accent: '#D64545', align: 'center' }, null,
-    'Cures the common cold 100%!! THE ONLY THING YOU NEED THIS WINTER. REPLACES YOUR DIET AND KEEPS YOU STRONG EVERY DAY, ALL YEAR, WITHOUT EFFORT.'),
+    creative('cr-immuno', 'kyklos', ['Kyklos Immuno C + Zinc', 'Kyklos Immuno C + Zinc'], 'supplement', 'text-statement', 10, {
+      headline: 'Βιταμίνη C και ψευδάργυρος',
+      body: 'Συμβάλλουν στη φυσιολογική λειτουργία του ανοσοποιητικού συστήματος.',
+      cta: 'Ρώτησε τον φαρμακοποιό σου',
+      productName: 'Kyklos Immuno C + Zinc', eofNumber: '53318/21-10-2026',
+    }, { bg: '#F4DF72', fg: '#2B2140', accent: '#6B3FB5', align: 'center' }, null,
+    'Vitamin C and zinc. They contribute to the normal function of the immune system. Ask your pharmacist.'),
 
     creative('cr-sun', 'dermalia', ['Dermalia Sun SPF50+', 'Dermalia Sun SPF50+'], 'cosmetic', 'image-full', 30, {
       headline: 'Αντηλιακό και τον χειμώνα',
@@ -321,11 +322,10 @@ export function buildSeed(today) {
   ];
 
   return {
-    version: 1,
+    version: 2,
     anchor: today,
     lang: 'el',
-    actor: { role: 'advertiser', id: 'kyklos' },
-    welcomed: false,
+    actor: null, // nobody is signed in on a first visit; see core/auth.js
     pricing,
     companies: COMPANIES,
     pharmacies,

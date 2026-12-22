@@ -10,9 +10,11 @@ import { phaseOf, peakLoad, playsOn, scheduledPlays, airingScreenIds } from './c
 import { checkCreative, categoryAllowed, isCompliant, requiredAttestations, attestationsComplete, CATEGORIES } from './core/compliance.js';
 import { templateById, DEFAULT_MEDIA, defaultPackshot } from './core/templates.js';
 import { hasVisual } from './core/coach.js';
+import { buildAccounts, accountFor } from './core/auth.js';
 
-const KEY = 'pharmaspot:v1';
-const VERSION = 1;
+const KEY = 'pharmaspot:v2';
+const VERSION = 2;
+const OLD_KEYS = ['pharmaspot:v1']; // earlier data shapes; removed on load
 
 export let state = null;
 let screenCache = null;
@@ -28,6 +30,7 @@ export const today = () => todayISO();
 export function loadState() {
   let fresh = false;
   try {
+    for (const old of OLD_KEYS) localStorage.removeItem(old);
     const raw = localStorage.getItem(KEY);
     const saved = raw ? JSON.parse(raw) : null;
     if (saved && saved.version === VERSION && Array.isArray(saved.campaigns)) state = saved;
@@ -37,6 +40,8 @@ export function loadState() {
     fresh = true;
   }
   screenCache = null;
+  // A saved session must point at an account that still exists.
+  if (state.actor && !accountFor(buildAccounts(state), state.actor.role, state.actor.id)) state.actor = null;
   reanchorDemo();
   setLanguage(state.lang);
   save();
@@ -74,12 +79,13 @@ export function save() {
   }
 }
 
-/** Back to the demo data of a first visit. Language and the seen-welcome flag are kept. */
+/** Back to the demo data of a first visit. The language and the signed-in account are kept. */
 export function resetDemo() {
   const keepLang = state?.lang || 'el';
+  const keepActor = state?.actor || null;
   state = buildSeed(today());
   state.lang = keepLang;
-  state.welcomed = true;
+  state.actor = keepActor;
   screenCache = null;
   setLanguage(state.lang);
   save();
@@ -95,25 +101,33 @@ export function setLang(code) {
   save();
 }
 
+/** Sign in as a company, a pharmacy or the administrator. core/auth.js checks the password. */
 export function setActor(role, id) {
   state.actor = { role, id: role === 'admin' ? 'admin' : id };
   save();
 }
 
-export function markWelcomed() {
-  state.welcomed = true;
+export function signOut() {
+  state.actor = null;
   save();
 }
 
 export const actor = () => state.actor;
-export const role = () => state.actor.role;
+export const signedIn = () => Boolean(state.actor);
+/** 'advertiser', 'pharmacy', 'admin', or null when nobody is signed in. */
+export const role = () => state.actor?.role || null;
 
-/** The company or pharmacy the visitor is acting as (null for the administrator). */
+/** The company or pharmacy that is signed in (null for the administrator and for guests). */
 export function actorEntity() {
-  if (state.actor.role === 'advertiser') return company(state.actor.id);
-  if (state.actor.role === 'pharmacy') return pharmacy(state.actor.id);
+  if (state.actor?.role === 'advertiser') return company(state.actor.id);
+  if (state.actor?.role === 'pharmacy') return pharmacy(state.actor.id);
   return null;
 }
+
+/** The demo accounts: one for the owner, one per company, one per pharmacy. */
+export const accounts = () => buildAccounts(state);
+export const accountOf = (roleName, id) => accountFor(accounts(), roleName, id);
+export const currentAccount = () => (state.actor ? accountOf(state.actor.role, state.actor.id) : null);
 
 /* ------------------------------------------------------------------ lookups */
 

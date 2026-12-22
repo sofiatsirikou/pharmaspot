@@ -111,6 +111,7 @@ on('player-speed', (el) => {
   if (player) player.setSpeed(speed);
 });
 
-route('player/:id', { view: playerView, chrome: false });
+// A screen in a pharmacy is not signed in to anything: the player is open to everyone.
+route('player/:id', { view: playerView, chrome: false, public: true });
 
 export const playingScreenId = () => currentScreenId;

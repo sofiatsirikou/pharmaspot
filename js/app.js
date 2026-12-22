@@ -1,15 +1,16 @@
-// PharmaSpot: start-up, the page frame (header, role switcher, language) and rendering.
+// PharmaSpot: start-up, the page frame (header, account, language) and rendering.
 
 import {
-  loadState, state, setLang, setActor, markWelcomed, resetDemo, actorEntity, role, pendingRequestCount,
-  setStorageErrorHandler, usedVideoKeys, flushPlays, phase, campaignsOf, creativesOf, screensOf,
+  loadState, state, setLang, signOut, resetDemo, actorEntity, role, signedIn, pendingRequestCount,
+  setStorageErrorHandler, usedVideoKeys, flushPlays, accountOf, currentAccount,
 } from './store.js';
 import { parseHash, match, setRenderer, setCurrent, currentRoute, go, replace } from './router.js';
-import { bindActions, on, onInput, toast, openDialog, confirmDialog, esc, icon, avatar } from './ui.js';
-import { tr, L, lang, count } from './i18n.js';
+import { bindActions, on, toast, openDialog, confirmDialog, esc, icon, avatar } from './ui.js';
+import { tr, L, lang } from './i18n.js';
 import { clearVideos, removeUnusedVideos } from './media.js';
-import { REGIONS } from './seed.js';
+import { DEMO_PASSWORD } from './core/auth.js';
 
+import './views/login.js';
 import './views/home.js';
 import './views/advertiser.js';
 import './views/wizard.js';
@@ -29,11 +30,6 @@ const ROLE_NAMES = {
   admin: ['Διαχειριστής δικτύου', 'Network administrator'],
 };
 
-const ROLE_SHORT = {
-  advertiser: ['διαφημιζόμενος', 'advertiser'],
-  pharmacy: ['φαρμακείο', 'pharmacy'],
-  admin: ['διαχειριστής', 'administrator'],
-};
 
 const NAV = {
   advertiser: [
@@ -75,26 +71,27 @@ function navCount(key) {
 function header(navKey) {
   const r = role();
   const entity = actorEntity();
-  const name = r === 'admin' ? 'PharmaSpot' : L(entity.name);
-  const links = NAV[r].map(([key, ico, label]) => {
+  const account = currentAccount();
+  const links = r ? NAV[r].map(([key, ico, label]) => {
     const n = navCount(key);
     return `<a class="nav__link" href="#/${key}" ${navKey === key ? 'aria-current="page"' : ''}>${icon(ico)}${esc(L(label))}${n ? `<span class="nav__count" aria-label="${esc(tr('εκκρεμούν', 'pending'))}">${n}</span>` : ''}</a>`;
-  }).join('');
+  }).join('') : '';
+  const who = r ? `
+        <div class="who" title="${esc(account?.email || '')}">
+          ${avatar(r, entity)}
+          <span class="who__text"><span class="who__role">${esc(L(ROLE_NAMES[r]))}</span><span class="who__name">${esc(r === 'admin' ? 'PharmaSpot' : L(entity.name))}</span></span>
+          <button type="button" class="who__out" data-action="sign-out" aria-label="${esc(tr('Αποσύνδεση', 'Sign out'))}" title="${esc(tr('Αποσύνδεση', 'Sign out'))}">${icon('logout')}<span>${esc(tr('Αποσύνδεση', 'Sign out'))}</span></button>
+        </div>` : '';
   return `
   <a class="skip" href="#main">${esc(tr('Μετάβαση στο περιεχόμενο', 'Skip to content'))}</a>
-  <header class="top">
+  <header class="top ${r ? '' : 'top--guest'}">
     <div class="top__row">
-      <a class="brand" href="#/home" aria-label="PharmaSpot">
+      <a class="brand" href="#/${r ? 'home' : 'login'}" aria-label="PharmaSpot">
         <span class="brand__mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg></span>
         <span class="brand__name">PharmaSpot</span>
       </a>
-      <nav class="nav" aria-label="${esc(tr('Ενότητες', 'Sections'))}">${links}</nav>
-      <div class="top__tools">
-        <button type="button" class="who" data-action="switch-role" aria-haspopup="dialog" title="${esc(tr('Αλλαγή ρόλου', 'Switch role'))}">
-          ${avatar(r, entity)}
-          <span class="who__text"><span class="who__role">${esc(tr('Βλέπεις ως', 'Viewing as'))} ${esc(L(ROLE_SHORT[r]))}</span><span class="who__name">${esc(name)}</span></span>
-          <span class="who__swap">${icon('swap')}<span>${esc(tr('Αλλαγή', 'Switch'))}</span></span>
-        </button>
+      ${r ? `<nav class="nav" aria-label="${esc(tr('Ενότητες', 'Sections'))}">${links}</nav>` : ''}
+      <div class="top__tools">${who}
         <button type="button" class="langbtn" data-action="toggle-lang" lang="${lang() === 'el' ? 'en' : 'el'}" aria-label="${lang() === 'el' ? 'Switch to English' : 'Αλλαγή σε Ελληνικά'}">${icon('globe')}<span class="langbtn__long">${lang() === 'el' ? 'English' : 'Ελληνικά'}</span><span class="langbtn__short" aria-hidden="true">${lang() === 'el' ? 'EN' : 'ΕΛ'}</span></button>
         <div class="menu">
           <button type="button" class="iconbtn iconbtn--line" data-action="toggle-menu" aria-expanded="false" aria-label="${esc(tr('Περισσότερα', 'More'))}">${icon('dots')}</button>
@@ -121,6 +118,12 @@ const footer = () => `
 function render({ keep = false } = {}) {
   const { path, query } = parseHash();
   let found = match(path);
+  // Nobody signed in: only the sign-in page and the screen player are open.
+  if (!signedIn() && !(found && found.route.public)) {
+    const wanted = found && path !== 'home' ? `?next=${encodeURIComponent(path)}` : '';
+    return replace(`login${wanted}`);
+  }
+  if (signedIn() && path === 'login') return replace('home');
   if (!found || (found.route.roles && !found.route.roles.includes(role()))) {
     if (path !== 'home') return replace('home');
     found = match('home');
@@ -140,7 +143,7 @@ function render({ keep = false } = {}) {
 
   const view = route.view;
   const chrome = route.chrome !== false;
-  document.body.dataset.role = role();
+  document.body.dataset.role = role() || 'guest';
   document.body.classList.toggle('is-player', !chrome);
   let html;
   try {
@@ -176,109 +179,65 @@ function safe(fn) {
   try { return fn(); } catch { return null; }
 }
 
-/* ------------------------------------------------------------------ role switcher */
+/* ------------------------------------------------------------------ account */
 
-function roleSwitcherBody() {
-  const active = state.actor;
-  const isActive = (r, id) => active.role === r && (r === 'admin' || active.id === id);
-  const companies = state.companies.map((c) => {
-    const live = campaignsOf(c.id).filter((x) => phase(x) === 'live').length;
-    return `<button type="button" class="pick ${isActive('advertiser', c.id) ? 'is-active' : ''}" data-action="pick-role" data-role="advertiser" data-id="${esc(c.id)}">
-      ${avatar('advertiser', c)}
-      <span class="pick__text"><b>${esc(c.name)}</b><small>${esc(L(c.sector))}</small></span>
-      <span class="pick__meta">${esc(count(creativesOf(c.id).length, 'σποτ', 'σποτ', 'spot', 'spots'))}${live ? `, ${live} ${esc(tr('στον αέρα', 'live'))}` : ''}</span>
-    </button>`;
-  }).join('');
+const accountName = (account) => {
+  if (account.role === 'admin') return L(ROLE_NAMES.admin);
+  const entity = account.role === 'advertiser' ? state.companies.find((c) => c.id === account.id) : state.pharmacies.find((p) => p.id === account.id);
+  return entity ? L(entity.name) : account.id;
+};
 
-  const byRegion = Object.keys(REGIONS).map((regionId) => {
-    const list = state.pharmacies.filter((p) => p.region === regionId).map((p) => {
-      const pending = pendingRequestCount(p.id);
-      return `<button type="button" class="pick pick--slim ${isActive('pharmacy', p.id) ? 'is-active' : ''}" data-action="pick-role" data-role="pharmacy" data-id="${esc(p.id)}" data-search="${esc((p.name.join(' ') + ' ' + p.city.join(' ')).toLowerCase())}">
-        <span class="pick__text"><b>${esc(L(p.name))}</b><small>${esc(L(p.city))}, ${esc(count(screensOf(p.id).length, 'οθόνη', 'οθόνες', 'screen', 'screens'))}</small></span>
-        ${pending ? `<span class="chip chip--pending">${esc(count(pending, 'αίτημα', 'αιτήματα', 'request', 'requests'))}</span>` : ''}
-      </button>`;
-    }).join('');
-    return `<div class="pickgroup" data-group><h4>${esc(L(REGIONS[regionId]))}</h4>${list}</div>`;
-  }).join('');
-
-  return `<div class="roles">
-    <section class="roles__col">
-      <h3>${icon('megaphone')}${esc(tr('Διαφημιζόμενοι', 'Advertisers'))}</h3>
-      <p>${esc(tr('Φτιάχνουν σποτ, διαλέγουν οθόνες και πληρώνουν χρόνο προβολής.', 'They make spots, choose screens and pay for airtime.'))}</p>
-      <div class="picklist">${companies}</div>
-      <h3 class="roles__admin">${icon('shield')}${esc(tr('Διαχειριστής δικτύου', 'Network administrator'))}</h3>
-      <p>${esc(tr('Ελέγχει κάθε σποτ πριν παιχτεί και ορίζει τις τιμές.', 'Reviews every spot before it airs and sets the prices.'))}</p>
-      <div class="picklist">
-        <button type="button" class="pick ${isActive('admin') ? 'is-active' : ''}" data-action="pick-role" data-role="admin" data-id="admin">
-          ${avatar('admin')}<span class="pick__text"><b>PharmaSpot</b><small>${esc(tr('Ουρά ελέγχου, δίκτυο, παράμετροι τιμών', 'Review queue, network, pricing parameters'))}</small></span>
-        </button>
-      </div>
-    </section>
-    <section class="roles__col">
-      <h3>${icon('store')}${esc(tr('Φαρμακεία', 'Pharmacies'))}</h3>
-      <p>${esc(tr('Εγκρίνουν τι παίζει στις οθόνες τους και εισπράττουν αμοιβή χώρου.', 'They approve what plays on their screens and earn a space fee.'))}</p>
-      <label class="field"><span class="sr-only">${esc(tr('Αναζήτηση φαρμακείου', 'Search pharmacies'))}</span>
-        <input class="input" type="search" data-input="filter-pharmacies" placeholder="${esc(tr('Αναζήτηση: όνομα ή πόλη', 'Search: name or city'))}" autocomplete="off"></label>
-      <div class="picklist picklist--scroll" data-pharmacy-list>${byRegion}</div>
-    </section>
-  </div>`;
-}
-
-let roleDialogOpen = false;
-on('switch-role', async () => {
-  if (roleDialogOpen) return;
-  roleDialogOpen = true;
-  await openDialog({ title: tr('Ποιος θέλεις να είσαι;', 'Who do you want to be?'), body: roleSwitcherBody(), size: 'wide' });
-  roleDialogOpen = false;
+on('sign-out', () => {
+  closeMenus();
+  signOut();
+  toast(tr('Αποσυνδέθηκες.', 'You are signed out.'), 'info');
+  go('login');
 });
 
-on('pick-role', (el) => {
-  setActor(el.dataset.role, el.dataset.id);
+/**
+ * "Sign in as ..." shortcuts inside the app (for example on a campaign that waits for the
+ * administrator). They sign the current account out and open the sign-in form with the other
+ * demo account filled in; the visitor still presses "Sign in".
+ */
+on('switch-account', (el) => {
+  const account = accountOf(el.dataset.role, el.dataset.id || 'admin');
+  if (!account) return;
   el.closest('dialog')?.close();
-  const entity = actorEntity();
-  toast(tr(`Βλέπεις πλέον ως: ${entity ? L(entity.name) : 'Διαχειριστής δικτύου'}`, `You are now viewing as: ${entity ? L(entity.name) : 'Network administrator'}`), 'info');
-  go(el.dataset.go || 'home');
+  closeMenus();
+  if (signedIn()) signOut();
+  const next = el.dataset.go ? `&next=${encodeURIComponent(el.dataset.go)}` : '';
+  go(`login?as=${encodeURIComponent(account.email)}${next}`);
 });
 
-onInput('filter-pharmacies', (el) => {
-  const q = el.value.trim().toLowerCase();
-  const list = el.closest('dialog').querySelector('[data-pharmacy-list]');
-  for (const item of list.querySelectorAll('.pick')) item.hidden = Boolean(q) && !item.dataset.search.includes(q);
-  for (const group of list.querySelectorAll('[data-group]')) group.hidden = !group.querySelector('.pick:not([hidden])');
-});
-
-/* ------------------------------------------------------------------ welcome */
+/* ------------------------------------------------------------------ how the demo works */
 
 function showWelcome() {
+  const card = ({ role: r, id, goTo, ico, title, text }) => {
+    const account = accountOf(r, id);
+    return `<button type="button" class="rolecard" data-action="switch-account" data-role="${r}" data-id="${esc(id)}" ${goTo ? `data-go="${goTo}"` : ''}>
+        <span class="rolecard__icon">${icon(ico)}</span>
+        <b>${esc(title)}</b>
+        <span>${esc(text)}</span>
+        <em>${esc(tr('Σύνδεση ως', 'Sign in as'))} ${esc(accountName(account))}</em>
+      </button>`;
+  };
   const body = `
     <p class="welcome__lede">${esc(tr(
       'Το PharmaSpot είναι αγορά διαφήμισης για τις ψηφιακές οθόνες των φαρμακείων. Οι εταιρείες φτιάχνουν σποτ από πρότυπα, διαλέγουν οθόνες και πληρώνουν χρόνο προβολής. Κάθε σποτ ελέγχεται με τους κανόνες διαφήμισης προϊόντων φαρμακείου πριν παιχτεί.',
       'PharmaSpot is an advertising marketplace for the digital screens inside pharmacies. Companies make spots from templates, choose screens and pay for airtime. Every spot is checked against the advertising rules for pharmacy products before it airs.'))}</p>
-    <p class="welcome__how">${esc(tr('Δεν υπάρχει σύνδεση. Διάλεξε έναν από τους τρεις ρόλους· αλλάζεις όποτε θέλεις από το κουμπί πάνω δεξιά.', 'There is no login. Pick one of the three roles; you can switch at any time with the button at the top right.'))}</p>
+    <p class="welcome__how">${esc(tr(
+      `Κάθε πλευρά συνδέεται με τον δικό της λογαριασμό και βλέπει μόνο τα δικά της. Οι λογαριασμοί είναι έτοιμοι, με κοινό κωδικό ${DEMO_PASSWORD}· για να αλλάξεις πλευρά, αποσυνδέσου και συνδέσου με άλλον.`,
+      `Each side signs in with its own account and sees only its own pages. The accounts are ready-made and share the password ${DEMO_PASSWORD}; to change side, sign out and sign in with another one.`))}</p>
     <div class="welcome__roles">
-      <button type="button" class="rolecard" data-action="pick-role" data-role="advertiser" data-id="kyklos">
-        <span class="rolecard__icon">${icon('megaphone')}</span>
-        <b>${esc(tr('Διαφημιζόμενος', 'Advertiser'))}</b>
-        <span>${esc(tr('Φτιάξε σποτ στο στούντιο, κλείσε οθόνες, δες την τιμή ζωντανά.', 'Make a spot in the studio, book screens, watch the price update live.'))}</span>
-        <em>${esc(tr('Μπες ως Kyklos Labs', 'Enter as Kyklos Labs'))}</em>
-      </button>
-      <button type="button" class="rolecard" data-action="pick-role" data-role="pharmacy" data-id="volos" data-go="requests">
-        <span class="rolecard__icon">${icon('store')}</span>
-        <b>${esc(tr('Φαρμακείο', 'Pharmacy'))}</b>
-        <span>${esc(tr('Δες τι παίζει στις οθόνες σου, απάντησε σε αιτήματα, δες έσοδα.', 'See what plays on your screens, answer requests, check earnings.'))}</span>
-        <em>${esc(tr('Μπες ως Φαρμακείο Βόλου', 'Enter as Volos Pharmacy'))}</em>
-      </button>
-      <button type="button" class="rolecard" data-action="pick-role" data-role="admin" data-id="admin" data-go="review">
-        <span class="rolecard__icon">${icon('shield')}</span>
-        <b>${esc(tr('Διαχειριστής δικτύου', 'Network administrator'))}</b>
-        <span>${esc(tr('Έλεγξε τα σποτ που περιμένουν και όρισε τις παραμέτρους τιμών.', 'Review the spots that are waiting and set the pricing parameters.'))}</span>
-        <em>${esc(tr('Μπες ως διαχειριστής', 'Enter as administrator'))}</em>
-      </button>
+      ${card({ role: 'advertiser', id: 'kyklos', ico: 'megaphone', title: tr('Διαφημιζόμενος', 'Advertiser'),
+        text: tr('Φτιάξε σποτ στο στούντιο, κλείσε οθόνες, δες την τιμή ζωντανά.', 'Make a spot in the studio, book screens, watch the price update live.') })}
+      ${card({ role: 'pharmacy', id: 'volos', goTo: 'requests', ico: 'store', title: tr('Φαρμακείο', 'Pharmacy'),
+        text: tr('Δες τι παίζει στις οθόνες σου, απάντησε σε αιτήματα, δες έσοδα.', 'See what plays on your screens, answer requests, check earnings.') })}
+      ${card({ role: 'admin', id: 'admin', goTo: 'review', ico: 'shield', title: tr('Διαχειριστής δικτύου', 'Network administrator'),
+        text: tr('Έλεγξε τα σποτ που περιμένουν και όρισε τις παραμέτρους τιμών.', 'Review the spots that are waiting and set the pricing parameters.') })}
     </div>
-    <p class="welcome__small">${esc(tr('Όλα τα δεδομένα είναι φανταστικά και μένουν μόνο σε αυτόν τον browser. Η «Επαναφορά δεδομένων demo» τα φέρνει στην αρχική κατάσταση.', 'All data is fictional and stays in this browser only. "Reset demo data" brings it back to the starting state.'))}
-      <button type="button" class="linkbtn" data-action="toggle-lang" data-reopen="welcome" lang="${lang() === 'el' ? 'en' : 'el'}">${lang() === 'el' ? 'English' : 'Ελληνικά'}</button></p>`;
-  markWelcomed();
-  return openDialog({ title: tr('Καλώς ήρθες στο PharmaSpot', 'Welcome to PharmaSpot'), body, size: 'wide' });
+    <p class="welcome__small">${esc(tr('Όλα τα δεδομένα είναι φανταστικά και μένουν μόνο σε αυτόν τον browser. Η «Επαναφορά δεδομένων demo» τα φέρνει στην αρχική κατάσταση.', 'All data is fictional and stays in this browser only. "Reset demo data" brings it back to the starting state.'))}</p>`;
+  return openDialog({ title: tr('Πώς δουλεύει το demo', 'How the demo works'), body, size: 'wide' });
 }
 
 on('show-welcome', () => { closeMenus(); showWelcome(); });
@@ -286,11 +245,9 @@ on('show-welcome', () => { closeMenus(); showWelcome(); });
 /* ------------------------------------------------------------------ language, menu, reset */
 
 on('toggle-lang', (el) => {
-  const reopen = el.dataset.reopen;
   el.closest('dialog')?.close();
   setLang(lang() === 'el' ? 'en' : 'el');
   render({ keep: true });
-  if (reopen === 'welcome') showWelcome();
 });
 
 function closeMenus() {
@@ -321,8 +278,9 @@ on('reset-demo', async () => {
   await clearVideos();
   resetDemo();
   toast(tr('Τα δεδομένα demo επανήλθαν.', 'Demo data has been reset.'));
-  if (location.hash === '#/home') render();
-  else location.hash = '#/home';
+  const start = signedIn() ? '#/home' : '#/login';
+  if (location.hash === start) render();
+  else location.hash = start;
 });
 
 /* ------------------------------------------------------------------ start */
@@ -331,12 +289,9 @@ setRenderer(render);
 bindActions(document);
 setStorageErrorHandler(() => toast(tr('Ο χώρος αποθήκευσης του browser γέμισε. Σβήσε μια εικόνα ή κάνε επαναφορά δεδομένων.', 'Browser storage is full. Remove a picture or reset the demo data.'), 'error'));
 
-const fresh = loadState();
+loadState();
 window.addEventListener('hashchange', () => render());
 window.addEventListener('pagehide', flushPlays);
-if (!location.hash) history.replaceState(null, '', '#/home');
+if (!location.hash) history.replaceState(null, '', signedIn() ? '#/home' : '#/login');
 render();
 removeUnusedVideos(usedVideoKeys());
-if (fresh || !state.welcomed) {
-  if (!parseHash().path.startsWith('player')) showWelcome();
-}
