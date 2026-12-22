@@ -1,0 +1,11 @@
+{
+  "name": "pharmaspot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Marketplace for advertising on pharmacy screens, with a built-in compliance check. Static site, no build step.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "start": "python3 -m http.server 8000"
+  }
+}
