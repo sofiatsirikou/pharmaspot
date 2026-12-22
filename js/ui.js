@@ -294,6 +294,14 @@ export function scoreBreakdown(quality, { compact = false } = {}) {
   </div>`;
 }
 
+/** The score in one line, for tight places: number, small stacked bar, the five parts as text. */
+export function scoreMini(quality) {
+  const parts = Object.keys(PART_MAX);
+  const label = parts.map((key) => `${L(PART_NAMES[key])} ${quality.parts[key]}/${PART_MAX[key]}`).join(', ');
+  const bar = parts.map((key) => `<span class="score__seg score__seg--${key}" style="flex:${quality.parts[key]} 0 0"></span>`).join('');
+  return `<span class="scoremini" title="${esc(label)}"><b>${quality.score}</b><span class="scoremini__bar" aria-hidden="true">${bar}<span style="flex:${100 - quality.score} 0 0"></span></span><span class="scoremini__parts">${parts.map((key) => quality.parts[key]).join(' + ')}</span><span class="sr-only">${esc(label)}</span></span>`;
+}
+
 /** One-line description of a screen: "Ταμείο, 43″, οριζόντια". */
 export const screenSpec = (s) =>
   `${L(POSITION_NAMES[s.position])}, ${s.size}″, ${L(ORIENTATION_NAMES[s.orientation]).toLowerCase()}`;

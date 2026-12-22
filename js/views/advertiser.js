@@ -1,7 +1,7 @@
 // Advertiser pages: overview, campaign list and the campaign page.
 
 import { route, go, refresh } from '../router.js';
-import { on, esc, icon, toast, openDialog, confirmDialog, emptyState, phaseChip, tierBadge, screenSpec, figure, DECISION_NAMES, compactNumber } from '../ui.js';
+import { on, esc, icon, toast, openDialog, confirmDialog, emptyState, phaseChip, tierBadge, screenSpec, scoreMini, figure, DECISION_NAMES, compactNumber } from '../ui.js';
 import { tr, L, money, num, count, date, dateRange } from '../i18n.js';
 import {
   state, today, company, campaign, campaignsOf, creativesOf, creative, screen, phase, campaignQuote, acceptedScreenIds,
@@ -252,7 +252,7 @@ function pharmacyTable(c) {
     const airing = d?.status === 'accepted' && p === 'live';
     return `<tr>
       <td><span class="ledger__main">${esc(L(ph.name))}</span><span class="ledger__sub">${esc(L(ph.city))}</span></td>
-      <td>${list.map((s) => `<span class="screenline">${tierBadge(s.quality.tier)}<span>${esc(screenSpec(s))}${airing ? ` <a href="#/player/${esc(s.id)}" title="${esc(tr('Άνοιγμα player', 'Open player'))}">${esc(tr('player', 'player'))}</a>` : ''}</span></span>`).join('')}</td>
+      <td>${list.map((s) => `<span class="screenline">${tierBadge(s.quality.tier)}<span>${esc(screenSpec(s))}${airing ? ` <a href="#/player/${esc(s.id)}" title="${esc(tr('Άνοιγμα player', 'Open player'))}">${esc(tr('player', 'player'))}</a>` : ''}<br>${scoreMini(s.quality)}</span></span>`).join('')}</td>
       <td>${decision}</td>
       <td class="right">${num(scheduled)}</td>
       <td class="right">${num(recorded)}</td>

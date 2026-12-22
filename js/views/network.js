@@ -1,7 +1,7 @@
 // The network: a map of every pharmacy and a table of every screen with its score.
 
 import { route, refresh } from '../router.js';
-import { onChange, esc, icon, tierBadge, scoreBreakdown, screenSpec, AREA_NAMES, POSITION_NAMES } from '../ui.js';
+import { onChange, esc, icon, tierBadge, scoreBreakdown, scoreMini, screenSpec, AREA_NAMES, POSITION_NAMES } from '../ui.js';
 import { tr, L, num, count } from '../i18n.js';
 import { state, screens, loadToday, role } from '../store.js';
 import { REGIONS } from '../seed.js';
@@ -19,7 +19,7 @@ function popupHtml(p, list) {
     <b>${esc(L(p.name))}</b>
     <span>${esc(L(p.city))}, ${esc(L(AREA_NAMES[p.area]).toLowerCase())}</span>
     <span>${esc(tr(`${num(p.visitors)} επισκέπτες την ημέρα, ${num(p.hoursPerWeek)} ώρες την εβδομάδα`, `${num(p.visitors)} visitors a day, ${num(p.hoursPerWeek)} hours a week`))}</span>
-    <ul>${list.map((s) => `<li><i style="background:${TIER_COLOUR[s.quality.tier]}">${s.quality.tier}</i>${esc(screenSpec(s))}, ${esc(tr('βαθμός', 'score'))} ${s.quality.score}</li>`).join('')}</ul>
+    <ul>${list.map((s) => `<li><i style="background:${TIER_COLOUR[s.quality.tier]}">${s.quality.tier}</i><span>${esc(screenSpec(s))}<br>${scoreMini(s.quality)}</span></li>`).join('')}</ul>
   </div>`;
 }
 

@@ -123,6 +123,11 @@ input[type='color'] { width: 2.5rem; height: 2.5rem; padding: 2px; border: 1px s
 .score__max { color: var(--ink-3); }
 .score--compact .score__legend { font-size: .6875rem; gap: 0 .5rem; }
 
+.scoremini { display: inline-flex; align-items: center; gap: .4rem; font-size: .8125rem; color: var(--ink-2); white-space: nowrap; vertical-align: middle; }
+.scoremini b { color: var(--ink); font-size: .875rem; }
+.scoremini__bar { display: inline-flex; width: 3.5rem; height: .4rem; border-radius: .2rem; overflow: hidden; background: var(--wash); gap: 1px; }
+.scoremini__parts { color: var(--ink-3); font-size: .75rem; }
+
 /* occupancy meter */
 .meter { display: grid; gap: .25rem; min-width: 8rem; }
 .meter__bar { height: .5rem; border-radius: .25rem; background: var(--wash); overflow: hidden; }

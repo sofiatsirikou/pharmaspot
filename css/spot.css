@@ -187,6 +187,7 @@
   .spot--image-full .spot__band { max-width: 86%; bottom: calc(8 * var(--u)); }
   .spot--image-full .spot__art { inset: 8% 14% 44% 14%; }
   .spot--image-card .spot__visual--plate { width: 66%; flex-basis: 46%; }
+  .spot--image-card .spot__art::before { height: auto; width: 112%; }
   .spot__scene { padding-inline: calc(5.5 * var(--u)); }
   .spot__scene--3 { flex-direction: column; text-align: center; }
   .spot__scene--3 .spot__visual { flex: 0 0 44%; }

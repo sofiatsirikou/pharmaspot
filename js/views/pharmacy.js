@@ -1,7 +1,7 @@
 // Pharmacy pages: my screens, requests, earnings and category preferences.
 
 import { route, refresh } from '../router.js';
-import { on, onChange, esc, icon, toast, openDialog, emptyState, phaseChip, tierBadge, scoreBreakdown, screenSpec, figure, categoryChip, AREA_NAMES, DECISION_NAMES } from '../ui.js';
+import { on, onChange, esc, icon, toast, openDialog, emptyState, phaseChip, tierBadge, scoreBreakdown, scoreMini, screenSpec, figure, categoryChip, AREA_NAMES, DECISION_NAMES } from '../ui.js';
 import { tr, L, money, num, pct, count, date, dateRange } from '../i18n.js';
 import {
   state, today, pharmacy, company, campaign, screensOf, phase, requestsFor, pendingRequestCount, decideRequest,
@@ -96,7 +96,7 @@ function requestCard(c) {
       <dl class="pair pair--rows">
         <div><dt>${esc(tr('Πότε', 'When'))}</dt><dd>${esc(dateRange(c.start, c.end))}</dd></div>
         <div><dt>${esc(tr('Πόσο συχνά', 'How often'))}</dt><dd>${esc(tr(`${c.freq} φορές την ώρα, σποτ ${c.duration}″`, `${c.freq} plays an hour, ${c.duration}″ spot`))}</dd></div>
-        <div><dt>${esc(tr('Σε ποιες οθόνες σου', 'On which of your screens'))}</dt><dd>${ids.map((id) => esc(screenSpec(screen(id)))).join('<br>')}</dd></div>
+        <div><dt>${esc(tr('Σε ποιες οθόνες σου', 'On which of your screens'))}</dt><dd>${ids.map((id) => `${tierBadge(screen(id).quality.tier)} ${esc(screenSpec(screen(id)))}<br>${scoreMini(screen(id).quality)}`).join('<br>')}</dd></div>
         <div><dt>${esc(tr('Η αμοιβή σου', 'Your fee'))}</dt><dd><b>${money(fee)}</b> ${esc(tr('καθαρά, για όλη την περίοδο', 'net, for the whole period'))}</dd></div>
       </dl>
       ${check.findings.length ? `<details class="request__more"><summary>${esc(tr('Τι επισήμανε ο αυτόματος έλεγχος', 'What the automatic check flagged'))}</summary>${findingsList(check)}</details>` : ''}

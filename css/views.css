@@ -9,7 +9,8 @@
 .pair dd { font-size: 1.25rem; font-weight: 600; font-variation-settings: 'FLAR' 100; }
 .pair--rows { grid-template-columns: minmax(0, 1fr); gap: 0; margin: .75rem 0; border-top: 1px solid var(--line); }
 .pair--rows > div { display: grid; grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr); gap: 1rem; padding: .45rem 0; border-bottom: 1px solid var(--line); }
-.pair--rows dd { font-size: .9375rem; font-weight: 400; font-variation-settings: 'FLAR' 0; }
+.pair--rows dd { font-size: .9375rem; font-weight: 400; font-variation-settings: 'FLAR' 0; min-width: 0; }
+@media (max-width: 34rem) { .pair--rows > div { grid-template-columns: minmax(0, 1fr); gap: .1rem; } }
 .miniplayer { position: absolute; inset: 0; }
 .demohint { display: flex; gap: .5rem; align-items: flex-start; margin-top: .9rem; padding-top: .8rem; border-top: 1px dashed var(--line-strong); font-size: .875rem; color: var(--ink-2); }
 .demohint .icon { color: var(--ink-3); margin-top: .1rem; }
@@ -88,7 +89,7 @@
 .nextbox .demohint { width: 100%; }
 .pricebox h3 { margin-bottom: .6rem; }
 .paybox { margin: 1rem 0 .5rem; }
-.screenline { display: flex; gap: .5rem; align-items: center; padding: .1rem 0; }
+.screenline { display: flex; gap: .5rem; align-items: flex-start; padding: .2rem 0; }
 .screenline .tier { width: 1.35rem; height: 1.35rem; font-size: .75rem; }
 
 /* ------------------------------------------------------------ findings, ticks, coach */
@@ -316,7 +317,10 @@
 .mappop b { font-size: 15px; }
 .mappop span { color: var(--ink-2); font-size: 13px; }
 .mappop ul { margin-top: .4rem; display: grid; gap: .25rem; font-size: 13px; }
-.mappop li { display: flex; gap: .4rem; align-items: center; }
+.mappop li { display: flex; gap: .4rem; align-items: flex-start; }
+.mappop li span { color: var(--ink); }
+.mappop .scoremini__parts { color: var(--ink-3); }
+.request .pair--rows .tier { width: 1.25rem; height: 1.25rem; font-size: .6875rem; display: inline-grid; vertical-align: middle; }
 .mappop i { width: 18px; height: 18px; border-radius: 3px; color: #fff; display: grid; place-items: center; font: 700 11px/1 var(--font); font-style: normal; flex: none; }
 .leaflet-container { font-family: var(--font); }
 .leaflet-container a { color: var(--green-deep); }
