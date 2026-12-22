@@ -31,11 +31,11 @@ function drawMap(el) {
   }
   const map = Leaflet.map(el, { scrollWheelZoom: false, zoomControl: true, attributionControl: true }).setView([38.4, 23.9], 6);
   // OpenStreetMap asks for a Referer header; without this policy its tile servers answer 403.
-  Leaflet.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  const tiles = Leaflet.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 18,
     referrerPolicy: 'strict-origin-when-cross-origin',
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
-  }).addTo(map);
+  });
 
   const visible = shown();
   const byPharmacy = new Map();
@@ -56,8 +56,9 @@ function drawMap(el) {
     marker.bindPopup(popupHtml(p, list), { maxWidth: 280 });
     points.push([p.lat, p.lng]);
   }
-  if (points.length === 1) map.setView(points[0], 12);
-  else if (points.length) map.fitBounds(points, { padding: [28, 28], maxZoom: 12 });
+  if (points.length === 1) map.setView(points[0], 12, { animate: false });
+  else if (points.length) map.fitBounds(points, { padding: [22, 22], maxZoom: 12, animate: false });
+  tiles.addTo(map); // added once the view is final, so no tiles are requested for a zoom that is about to change
   const fix = setTimeout(() => map.invalidateSize(), 60);
   return () => { clearTimeout(fix); map.remove(); };
 }

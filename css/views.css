@@ -310,7 +310,8 @@
 
 /* ------------------------------------------------------------ network map */
 
-.map { height: clamp(18rem, 48vh, 30rem); border-radius: var(--radius-lg); border: 1px solid var(--line-strong); background: #DDE6E3; z-index: 0; overflow: hidden; }
+.map { height: clamp(22.5rem, 52vh, 30rem); border-radius: var(--radius-lg); border: 1px solid var(--line-strong); background: #DDE6E3; z-index: 0; overflow: hidden; }
+@media (max-width: 34rem) { .map { height: 17rem; } }
 .mapdot { --dot: var(--green); width: 30px; height: 30px; border-radius: 50%; background: var(--dot); color: #fff; display: grid; place-items: center; font: 700 13px/1 var(--font); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .45); }
 .leaflet-marker-icon:focus-visible .mapdot { outline: 3px solid var(--ink); outline-offset: 2px; }
 .mappop { display: grid; gap: .15rem; font: 14px/1.35 var(--font); color: var(--ink); }
