@@ -1,7 +1,7 @@
 // Network administrator pages: network figures, the review queue and one review.
 
 import { route, go, refresh, setRegion } from '../router.js';
-import { on, esc, icon, toast, emptyState, phaseChip, figure, categoryChip, tierBadge } from '../ui.js';
+import { on, esc, icon, toast, emptyState, phaseChip, figure, categoryChip, tierBadge, tierLegend } from '../ui.js';
 import { tr, L, money, num, pct, count, date, dateRange } from '../i18n.js';
 import { state, campaign, company, screens, phase, campaignQuote, reviewCampaign, checkOf, loadToday, liveCampaignsOn } from '../store.js';
 import { renderSpot, bezel } from '../spot.js';
@@ -61,7 +61,7 @@ export const adminHome = {
       ${queue.length ? `<div class="note note--warn">${icon('shield')}<div><b>${esc(count(queue.length, 'καμπάνια περιμένει', 'καμπάνιες περιμένουν', 'campaign is waiting', 'campaigns are waiting'))}</b> ${esc(tr('τον έλεγχό σου.', 'for your review.'))} <a href="#/review">${esc(tr('Άνοιξε την ουρά ελέγχου', 'Open the review queue'))}</a></div></div>` : ''}
       <dl class="figures figures--4">
         ${figure(tr('Φαρμακεία', 'Pharmacies'), num(state.pharmacies.length))}
-        ${figure(tr('Οθόνες', 'Screens'), num(all.length), tr(`A ${tiers.A}, B ${tiers.B}, C ${tiers.C}`, `A ${tiers.A}, B ${tiers.B}, C ${tiers.C}`))}
+        ${figure(tr('Οθόνες', 'Screens'), num(all.length), tr(`ανά βαθμίδα: A ${tiers.A}, B ${tiers.B}, C ${tiers.C}`, `by tier: A ${tiers.A}, B ${tiers.B}, C ${tiers.C}`))}
         ${figure(tr('Καμπάνιες στον αέρα', 'Campaigns on air'), num(live.length), tr(`σε ${busy} οθόνες`, `on ${busy} screens`))}
         ${figure(tr('Πληρότητα σήμερα', 'Occupancy today'), pct(occupancy), tr('του διαθέσιμου χρόνου διαφήμισης', 'of the available ad time'))}
         ${figure(tr('Καθαρά έσοδα, πληρωμένες καμπάνιες', 'Net revenue, paid campaigns'), money(net, 0))}
@@ -71,8 +71,9 @@ export const adminHome = {
       </dl>
       <section class="section">
         <div class="section__head"><h2>${esc(tr('Ανά περιοχή', 'By region'))}</h2><a href="#/network">${esc(tr('Χάρτης και όλες οι οθόνες', 'Map and all screens'))}</a></div>
+        ${tierLegend(state.pricing.tier)}
         <div class="tablewrap"><table class="ledger">
-          <thead><tr><th>${esc(tr('Περιοχή', 'Region'))}</th><th class="right">${esc(tr('Φαρμακεία', 'Pharmacies'))}</th><th class="right">${esc(tr('Οθόνες', 'Screens'))}</th><th>${esc(tr('Βαθμίδες', 'Tiers'))}</th><th class="right">${esc(tr('Σποτ στον αέρα', 'Spots on air'))}</th><th class="right">${esc(tr('Πληρότητα', 'Occupancy'))}</th></tr></thead>
+          <thead><tr><th>${esc(tr('Περιοχή', 'Region'))}</th><th class="right">${esc(tr('Φαρμακεία', 'Pharmacies'))}</th><th class="right">${esc(tr('Οθόνες', 'Screens'))}</th><th>${esc(tr('Οθόνες ανά βαθμίδα', 'Screens by tier'))}</th><th class="right">${esc(tr('Σποτ στον αέρα', 'Spots on air'))}</th><th class="right">${esc(tr('Πληρότητα', 'Occupancy'))}</th></tr></thead>
           <tbody>${regionRows}</tbody></table></div>
       </section>
       <section class="section">

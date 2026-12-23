@@ -2,7 +2,7 @@
 // The app never uses alert, confirm or prompt.
 
 import { tr, L, num } from './i18n.js';
-import { PART_MAX } from './core/quality.js';
+import { PART_MAX, QUALITY } from './core/quality.js';
 import { CATEGORIES } from './core/compliance.js';
 
 const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -267,8 +267,39 @@ export const PART_NAMES = {
   hours: ['Ωράριο', 'Hours'],
 };
 
+export const TIER_NAMES = {
+  A: ['Κορυφαία οθόνη', 'Top screen'],
+  B: ['Μεσαία οθόνη', 'Mid-range screen'],
+  C: ['Βασική οθόνη', 'Basic screen'],
+};
+
+/** The score range of a tier, in words, from the thresholds in core/quality.js. */
+const tierRange = (tier) => ({
+  A: tr(`${QUALITY.tierA} βαθμοί και πάνω`, `${QUALITY.tierA} points and above`),
+  B: tr(`${QUALITY.tierB} έως ${QUALITY.tierA - 1} βαθμοί`, `${QUALITY.tierB} to ${QUALITY.tierA - 1} points`),
+  C: tr(`κάτω από ${QUALITY.tierB} βαθμούς`, `under ${QUALITY.tierB} points`),
+}[tier] || '');
+
 export const tierBadge = (tier) =>
-  `<span class="tier tier--${esc(tier)}" title="${esc(tr('Βαθμίδα', 'Tier'))} ${esc(tier)}">${esc(tier)}</span>`;
+  `<span class="tier tier--${esc(tier)}" title="${esc(tr('Βαθμίδα', 'Tier'))} ${esc(tier)}: ${esc(L(TIER_NAMES[tier] || ['', '']).toLowerCase())}, ${esc(tierRange(tier))}">${esc(tier)}</span>`;
+
+/**
+ * What the letters A, B and C mean, for places that show them without the score next to them.
+ * @param multipliers optional {A, B, C} price multipliers, shown when given
+ */
+export function tierLegend(multipliers) {
+  const items = ['A', 'B', 'C'].map((t) => `<div>
+      <dt>${tierBadge(t)}</dt>
+      <dd><b>${esc(L(TIER_NAMES[t]))}</b> ${esc(tierRange(t))}${multipliers ? `, ${esc(tr('τιμή', 'price'))} ×${esc(num(multipliers[t], Number.isInteger(Number(multipliers[t])) ? 0 : 1))}` : ''}</dd>
+    </div>`).join('');
+  return `<div class="tierkey">
+    <dl class="tierkey__list">${items}</dl>
+    <p>${esc(tr(
+      'Το γράμμα είναι η βαθμίδα ποιότητας της οθόνης. Βγαίνει από τη βαθμολογία της (0 έως 100): επισκέπτες την ημέρα, θέση της οθόνης, τύπος περιοχής, μέγεθος και ώρες λειτουργίας. Όσο καλύτερη η βαθμίδα, τόσο υψηλότερη η τιμή.',
+      'The letter is the quality tier of the screen. It comes from its score (0 to 100): visitors a day, position of the screen, type of area, size and opening hours. The better the tier, the higher the price.'))}
+      <a href="#/pricing">${esc(tr('Πώς βαθμολογείται μια οθόνη', 'How a screen is scored'))}</a></p>
+  </div>`;
+}
 
 export const phaseChip = (phase) =>
   `<span class="chip chip--${esc(phase)}">${phase === 'live' ? '<span class="chip__dot"></span>' : ''}${esc(L(PHASE_NAMES[phase]))}</span>`;
