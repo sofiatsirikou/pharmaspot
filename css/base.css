@@ -32,8 +32,8 @@
   --green: #087A41;
   --green-deep: #065C31;
   --green-tint: #E1F2E8;
-  --blue: #1D5F8A;
-  --blue-tint: #E2EDF4;
+  --blue: #0B6B57;
+  --blue-tint: #DCF1EA;
   --amber: #8F5300;
   --amber-tint: #FFF0D2;
   --red: #B3261E;
@@ -42,8 +42,13 @@
   --slate-tint: #E7EDEA;
   --bezel: #0D1112;
 
-  --role: var(--blue);
-  --role-tint: var(--blue-tint);
+  /* The logo's colours: deep leaf, mint leaf, screen. */
+  --mint: #3FE28A;
+  --leaf-ink: #12242B;
+  --leaves: linear-gradient(90deg, var(--green) 0 50%, var(--mint) 50% 100%);
+
+  --role: var(--green);
+  --role-tint: var(--green-tint);
 
   --radius: 6px;
   --radius-lg: 12px;
@@ -53,8 +58,8 @@
   --header-h: 3.75rem;
 }
 
-body[data-role='pharmacy'] { --role: var(--green); --role-tint: var(--green-tint); }
-body[data-role='admin'] { --role: #4A4063; --role-tint: #ECE9F2; }
+body[data-role='pharmacy'] { --role: var(--green-deep); --role-tint: var(--green-tint); }
+body[data-role='admin'] { --role: var(--leaf-ink); --role-tint: #E3EAE7; }
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -150,8 +155,6 @@ table { border-collapse: collapse; width: 100%; }
   font: inherit; font-size: .8125rem; font-weight: 600; white-space: nowrap; cursor: pointer;
 }
 .who__out:hover { background: var(--role-tint); color: var(--ink); }
-/* Between these widths the section links share the row, so the button keeps only its icon. */
-@media (min-width: 74.01rem) and (max-width: 92rem) { .who__out span { display: none; } .who__out { padding-inline: .6rem .7rem; } .who { max-width: 17rem; } }
 
 .langbtn__short { display: none; }
 
@@ -162,7 +165,7 @@ table { border-collapse: collapse; width: 100%; }
 }
 .avatar--pharmacy { background: var(--green); }
 .avatar--pharmacy .icon { width: 1rem; height: 1rem; }
-.avatar--admin { background: #4A4063; }
+.avatar--admin { background: var(--leaf-ink); }
 .avatar--admin .icon { width: 1.1rem; height: 1.1rem; }
 .avatar--lg { width: 2.75rem; height: 2.75rem; font-size: 1rem; }
 
@@ -190,13 +193,12 @@ table { border-collapse: collapse; width: 100%; }
 
 /* ------------------------------------------------------------ small screens */
 
-@media (max-width: 74rem) {
+@media all {
   .top__row { flex-wrap: wrap; row-gap: 0; }
   .nav { order: 3; flex: 0 0 calc(100% + 2 * var(--gutter)); margin: 0 calc(-1 * var(--gutter)); padding: 0 calc(var(--gutter) - .5rem) .1rem; overflow-x: auto; scrollbar-width: none; border-top: 1px solid var(--line); }
   .nav::-webkit-scrollbar { display: none; }
   .nav__link { padding: .65rem .65rem .7rem; }
   .nav__link[aria-current='page']::after { bottom: 0; left: .65rem; right: .65rem; }
-  :root { --header-h: 3.25rem; }
 }
 @media (max-width: 40rem) {
   .who { gap: .15rem; }
@@ -213,11 +215,27 @@ table { border-collapse: collapse; width: 100%; }
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
 
-/* Seven pharmacy sections have to fit beside the account name. */
-@media (min-width: 74.01rem) and (max-width: 92rem) { .nav__link { padding-inline: .34rem; } .nav { margin-left: .25rem; } }
 
 /* Logo: four leaves around a screen. */
 .brand__mark { background: none; padding: 0; width: 2.25rem; height: 2.25rem; }
 .brand__mark img { display: block; width: 100%; height: 100%; }
 .brand__mark { box-shadow: none; border-radius: 0; }
 .brand__mark::after { content: none; }
+
+/* Larger logo and name. */
+.brand { gap: .65rem; }
+.brand__mark { width: 3.25rem; height: 3.25rem; }
+.brand__name { font-size: 1.625rem; font-weight: 700; color: var(--green-deep); }
+.brand__name span { color: #0E9655; }
+:root { --header-h: 7.75rem; }
+@media (max-width: 40rem) { :root { --header-h: 8.75rem; } }
+@media (max-width: 40rem) { .brand { gap: .4rem; } .brand__mark { width: 2.6rem; height: 2.6rem; } .brand__name { font-size: 1.3125rem; } }
+
+/* Touches of the logo's colours across the site. */
+.top { box-shadow: none; }
+.top::before { content: ''; position: absolute; inset: 0 0 auto; height: 4px; background: var(--leaves); }
+.nav__link:hover { background: var(--green-tint); }
+.page__head h1::after { content: ''; display: block; width: 4rem; height: 4px; margin-top: .55rem; border-radius: 4px; background: var(--leaves); }
+.section__head { border-bottom: 2px solid transparent; border-image: linear-gradient(90deg, var(--green) 0 3rem, var(--mint) 3rem 6rem, var(--line-strong) 6rem) 1; }
+.foot { border-top: 0; background: linear-gradient(var(--surface), var(--surface)) padding-box; position: relative; }
+.foot::before { content: ''; position: absolute; inset: 0 0 auto; height: 4px; background: var(--leaves); }

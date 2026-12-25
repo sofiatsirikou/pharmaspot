@@ -7,7 +7,7 @@ import { state, screens, loadToday, role } from '../store.js';
 import { REGIONS } from '../seed.js';
 
 const filters = { region: 'all', tier: 'all', position: 'all' };
-const TIER_COLOUR = { A: '#087A41', B: '#1D5F8A', C: '#5C6D73' };
+const TIER_COLOUR = { A: '#087A41', B: '#12242B', C: '#5C6D73' };
 
 const shown = () => screens().filter((s) =>
   (filters.region === 'all' || s.pharmacy.region === filters.region)

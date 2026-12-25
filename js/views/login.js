@@ -109,7 +109,7 @@ function render(params, query) {
 
   return `<div class="login">
     <div class="login__intro">
-      <h1 class="login__title">${esc(L(TAGLINE))}</h1>
+      <h1 class="login__title">${L(TAGLINE).split(/(?<=\.) /).map((part) => `<span>${esc(part)}</span>`).join(' ')}</h1>
       <p class="login__lede">${esc(tr(
         'Το PharmScreen είναι αγορά διαφήμισης για τις ψηφιακές οθόνες των φαρμακείων. Οι εταιρείες φτιάχνουν σποτ από πρότυπα, διαλέγουν οθόνες και πληρώνουν χρόνο προβολής. Κάθε σποτ ελέγχεται με τους κανόνες διαφήμισης προϊόντων φαρμακείου πριν παιχτεί.',
         'PharmScreen is an advertising marketplace for the digital screens inside pharmacies. Companies make spots from templates, choose screens and pay for airtime. Every spot is checked against the advertising rules for pharmacy products before it airs.'))}</p>

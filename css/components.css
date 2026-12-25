@@ -92,7 +92,7 @@ input[type='color'] { width: 2.5rem; height: 2.5rem; padding: 2px; border: 1px s
 .chip__dot { width: .45rem; height: .45rem; border-radius: 50%; background: var(--green); animation: pulse 1.8s ease-in-out infinite; }
 .chip--scheduled { background: var(--blue-tint); color: var(--blue); }
 .chip--awaiting_payment, .chip--warn, .chip--pending { background: var(--amber-tint); color: var(--amber); }
-.chip--review { background: #ECE9F2; color: #4A4063; }
+.chip--review { background: #DDE5E2; color: var(--leaf-ink); }
 .chip--rejected, .chip--error, .chip--declined, .chip--blocked { background: var(--red-tint); color: var(--red); }
 .chip--ok, .chip--accepted, .chip--pass { background: var(--green-tint); color: var(--green-deep); }
 .chip--category { background: transparent; box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink-2); font-weight: 500; }
@@ -102,7 +102,7 @@ input[type='color'] { width: 2.5rem; height: 2.5rem; padding: 2px; border: 1px s
 
 .tier { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 4px; font-size: .8125rem; font-weight: 700; color: #fff; background: var(--slate); flex: none; }
 .tier--A { background: var(--green); }
-.tier--B { background: var(--blue); }
+.tier--B { background: var(--leaf-ink); }
 .tier--C { background: var(--slate); }
 
 /* quality score with its five parts */
@@ -111,11 +111,11 @@ input[type='color'] { width: 2.5rem; height: 2.5rem; padding: 2px; border: 1px s
 .score__total { font-size: 1.0625rem; font-weight: 650; }
 .score__of { font-size: .75rem; color: var(--ink-3); }
 .score__bar { display: flex; height: .5rem; border-radius: .25rem; overflow: hidden; background: var(--wash); gap: 1px; }
-.score__seg--footfall, .score__key--footfall { background: #087A41; }
-.score__seg--position, .score__key--position { background: #1D5F8A; }
-.score__seg--size, .score__key--size { background: #6B4E9B; }
-.score__seg--area, .score__key--area { background: #A65B13; }
-.score__seg--hours, .score__key--hours { background: #5C6D73; }
+.score__seg--footfall, .score__key--footfall { background: #065C31; }
+.score__seg--position, .score__key--position { background: #12A05C; }
+.score__seg--size, .score__key--size { background: #3FE28A; }
+.score__seg--area, .score__key--area { background: #12242B; }
+.score__seg--hours, .score__key--hours { background: #8FA89F; }
 .score__rest { background: transparent; }
 .score__legend { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .1rem .7rem; font-size: .75rem; color: var(--ink-2); line-height: 1.5; }
 .score__part { white-space: nowrap; }
@@ -173,7 +173,7 @@ a.ledger__main:hover { text-decoration: underline; color: var(--green-deep); }
 .panel__title { font-size: 1rem; margin-bottom: .75rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; justify-content: space-between; }
 .panel__title > span:first-child { display: inline-flex; align-items: center; gap: .45rem; white-space: nowrap; }
 
-.note { display: flex; gap: .7rem; align-items: flex-start; padding: .75rem .9rem; border-radius: var(--radius); background: var(--blue-tint); color: #123F5D; font-size: .9375rem; }
+.note { display: flex; gap: .7rem; align-items: flex-start; padding: .75rem .9rem; border-radius: var(--radius); background: var(--blue-tint); color: var(--leaf-ink); font-size: .9375rem; }
 .note .icon { margin-top: .12rem; }
 .note--ok { background: var(--green-tint); color: var(--green-deep); }
 .note--warn { background: var(--amber-tint); color: #6B3E00; }
@@ -267,3 +267,9 @@ a.ref:hover { color: var(--green-deep); text-decoration: underline; }
 
 details > summary { cursor: pointer; }
 details > summary::-webkit-details-marker { display: none; }
+
+/* Logo greens on figures, panels and notes. */
+.figures { border-top: 3px solid transparent; border-image: var(--leaves) 1; border-image-width: 3px 0 0 0; }
+.figure dd { color: var(--green-deep); }
+.panel { box-shadow: inset 3px 0 0 var(--green); }
+.note:not(.note--error):not(.note--warn):not(.note--ok) { background: var(--green-tint); color: var(--leaf-ink); }

@@ -446,3 +446,10 @@ body.is-player { background: #000; overflow: hidden; }
 .videoideas { display: grid; gap: .6rem; }
 .videoidea { display: grid; gap: .3rem; justify-items: start; padding: .6rem .75rem; border: 1px solid var(--line); border-radius: var(--radius); }
 .videoidea .btn { white-space: normal; text-align: left; height: auto; }
+
+/* Sign-in: a smaller slogan in the logo's two greens. */
+.login__title { font-size: clamp(1.5rem, 1.1rem + 1.3vw, 2.125rem); line-height: 1.2; max-width: 30ch; color: var(--green-deep); }
+.login__title span { display: block; }
+.login__title span + span { color: #0E9655; }
+.login__panel { border-top: 5px solid transparent; background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--leaves) border-box; border-color: var(--line-strong); border-top-color: transparent; }
+.login__screen, .hero__screen { background: linear-gradient(180deg, var(--green-tint) 0%, #EFF7F2 60%, var(--paper) 100%); }

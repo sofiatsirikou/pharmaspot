@@ -89,7 +89,7 @@ function header(navKey) {
     <div class="top__row">
       <a class="brand" href="#/${r ? 'home' : 'login'}" aria-label="PharmScreen">
         <span class="brand__mark" aria-hidden="true"><img src="favicon.svg" alt=""></span>
-        <span class="brand__name">PharmScreen</span>
+        <span class="brand__name">Pharm<span>Screen</span></span>
       </a>
       ${r ? `<nav class="nav" aria-label="${esc(tr('Ενότητες', 'Sections'))}">${links}</nav>` : ''}
       <div class="top__tools">${who}
