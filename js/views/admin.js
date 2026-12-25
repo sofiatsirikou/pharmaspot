@@ -270,7 +270,7 @@ const rentalsView = {
     return `
       <header class="page__head"><div>
         <h1>${esc(tr('Ενοικίαση οθονών', 'Screen rentals'))}</h1>
-        <p class="lede">${esc(tr('Ποια φαρμακεία νοικιάζουν οθόνη από το PharmScreen και πόσα εισπράττονται. Το ενοίκιο αφαιρείται από την αμοιβή του φαρμακείου και δεν την ξεπερνά ποτέ.', 'Which pharmacies rent a screen from PharmScreen and what is collected. The rent comes out of the pharmacy fee and never exceeds it.'))}</p>
+        <p class="lede">${esc(tr('Ποια φαρμακεία νοικιάζουν οθόνη από το PharmaCast και πόσα εισπράττονται. Το ενοίκιο αφαιρείται από την αμοιβή του φαρμακείου και δεν την ξεπερνά ποτέ.', 'Which pharmacies rent a screen from PharmaCast and what is collected. The rent comes out of the pharmacy fee and never exceeds it.'))}</p>
       </div></header>
       <form class="panel" data-submit="rent-price" novalidate>
         <div class="field"><label class="field__label" for="rent-price">${esc(tr('Ενοίκιο ανά οθόνη τον μήνα (€)', 'Rent per screen a month (€)'))}</label>

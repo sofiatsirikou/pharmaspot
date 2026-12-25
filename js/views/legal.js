@@ -176,14 +176,14 @@ const legalView = {
         <div class="section__head"><h2>${esc(L(s.title))}</h2>${verdictChip(s.verdict)}</div>
         <div class="law__cols">
           <div><h3>${esc(tr('Τι λέει ο κανόνας', 'What the rule says'))}</h3><ul class="law__list">${s.rule.map((r) => `<li>${esc(L(r))}</li>`).join('')}</ul></div>
-          <div><h3>${esc(tr('Τι κάνει το PharmScreen', 'What PharmScreen does'))}</h3><ul class="law__list law__list--does">${s.does.map((r) => `<li>${icon('check')}<span>${esc(L(r))}</span></li>`).join('')}</ul></div>
+          <div><h3>${esc(tr('Τι κάνει το PharmaCast', 'What PharmaCast does'))}</h3><ul class="law__list law__list--does">${s.does.map((r) => `<li>${icon('check')}<span>${esc(L(r))}</span></li>`).join('')}</ul></div>
         </div>
         <div class="law__sources"><h3>${esc(tr('Πηγές', 'Sources'))}</h3><ul>${s.sources.map(sourceLink).join('')}</ul></div>
       </section>`).join('');
     return `
       <header class="page__head"><div>
         <h1>${esc(tr('Νομικό πλαίσιο', 'Legal framework'))}</h1>
-        <p class="lede">${esc(tr('Οι κανόνες διαφήμισης για προϊόντα που πωλούνται σε φαρμακείο, στην Ελλάδα και την ΕΕ, όπως τους εφαρμόζει ο αυτόματος έλεγχος του PharmScreen.', 'The advertising rules for products sold in pharmacies, in Greece and the EU, as the automatic check of PharmScreen applies them.'))}</p>
+        <p class="lede">${esc(tr('Οι κανόνες διαφήμισης για προϊόντα που πωλούνται σε φαρμακείο, στην Ελλάδα και την ΕΕ, όπως τους εφαρμόζει ο αυτόματος έλεγχος του PharmaCast.', 'The advertising rules for products sold in pharmacies, in Greece and the EU, as the automatic check of PharmaCast applies them.'))}</p>
       </div></header>
       <div class="note note--warn">${icon('alert')}<div><b>${esc(tr('Βοήθημα προελέγχου, όχι νομική συμβουλή.', 'A screening aid, not legal advice.'))}</b>
         ${esc(tr('Ο έλεγχος πιάνει διατυπώσεις που οι κανόνες κατονομάζουν ρητά. Δεν κρίνει συμφραζόμενα, εικόνες ή έγγραφα, και οι κανόνες αλλάζουν. Υπεύθυνος για το περιεχόμενο μένει ο διαφημιζόμενος. Πριν από πραγματική προβολή χρειάζεται νομικός έλεγχος και, όπου προβλέπεται, κοινοποίηση στον ΕΟΦ. Το αν ένα φαρμακείο μπορεί να φιλοξενεί τέτοια οθόνη το επιβεβαιώνει ο οικείος Φαρμακευτικός Σύλλογος.', 'The check catches wording that the rules name explicitly. It does not judge context, pictures or documents, and the rules change. The advertiser stays responsible for the content. Before anything really airs, legal review is needed and, where required, notification to EOF. Whether a pharmacy may host such a screen is for the local Pharmaceutical Association to confirm.'))}</div></div>

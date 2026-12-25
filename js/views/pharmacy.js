@@ -249,13 +249,13 @@ const rentalView = {
     const sum = rentalSummary(income, rented, rent);
     const rows = mine.map((s) => `<tr>
       <td><span class="ledger__main">${tierBadge(s.quality.tier)} ${esc(screenSpec(s))}</span></td>
-      <td><label class="switch"><input type="checkbox" id="rent-${esc(s.id)}" data-change="rent" data-screen="${esc(s.id)}" ${p.rented?.[s.id] ? 'checked' : ''}><span>${esc(p.rented?.[s.id] ? tr('Ενοικιασμένη από το PharmScreen', 'Rented from PharmScreen') : tr('Δική μου οθόνη', 'My own screen'))}</span></label></td>
+      <td><label class="switch"><input type="checkbox" id="rent-${esc(s.id)}" data-change="rent" data-screen="${esc(s.id)}" ${p.rented?.[s.id] ? 'checked' : ''}><span>${esc(p.rented?.[s.id] ? tr('Ενοικιασμένη από το PharmaCast', 'Rented from PharmaCast') : tr('Δική μου οθόνη', 'My own screen'))}</span></label></td>
       <td class="right nowrap">${p.rented?.[s.id] ? money(rent) : '–'}</td>
     </tr>`).join('');
     return `
       <header class="page__head"><div>
         <h1>${esc(tr('Ενοικίαση οθόνης', 'Screen rental'))}</h1>
-        <p class="lede">${esc(tr(`Δεν έχεις οθόνη; Τη δίνει το PharmScreen με ${money(rent)} τον μήνα. Το ενοίκιο αφαιρείται από την αμοιβή σου, δεν πληρώνεις τίποτα από την τσέπη σου.`, `No screen? PharmScreen provides one for ${money(rent)} a month. The rent comes out of your fee; you pay nothing out of pocket.`))}</p>
+        <p class="lede">${esc(tr(`Δεν έχεις οθόνη; Τη δίνει το PharmaCast με ${money(rent)} τον μήνα. Το ενοίκιο αφαιρείται από την αμοιβή σου, δεν πληρώνεις τίποτα από την τσέπη σου.`, `No screen? PharmaCast provides one for ${money(rent)} a month. The rent comes out of your fee; you pay nothing out of pocket.`))}</p>
       </div></header>
       <div class="note note--ok">${icon('shield')}<div>${esc(tr('Αν η αμοιβή ενός μήνα δεν φτάνει για το ενοίκιο, κρατάμε όση υπάρχει και δεν χρωστάς τη διαφορά.', 'If a month\'s fee does not cover the rent, we keep what there is and you owe no difference.'))}</div></div>
       <dl class="figures" style="margin-top:1.5rem">

@@ -57,7 +57,7 @@ test('the e-mail ignores case and surrounding spaces; the password does not', ()
 
 test('a wrong password and an unknown e-mail give the same answer', () => {
   const wrongPassword = authenticate(accounts, ADMIN_EMAIL, 'letmein');
-  const unknownEmail = authenticate(accounts, 'nobody@pharmscreen.example', DEMO_PASSWORD);
+  const unknownEmail = authenticate(accounts, 'nobody@pharmacast.example', DEMO_PASSWORD);
   assert.deepEqual(wrongPassword, { ok: false, reason: 'no-match' });
   assert.deepEqual(unknownEmail, wrongPassword);
 });

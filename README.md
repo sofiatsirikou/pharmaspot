@@ -1,10 +1,10 @@
-# PharmScreen
+# PharmaCast
 
 **Live demo: https://sofiatsirikou.github.io/pharmaspot/**
 
 *Κάθε φαρμακείο, μια οθόνη. Κάθε οθόνη, μια ευκαιρία. / Every pharmacy, a screen. Every screen, an opportunity.*
 
-PharmScreen is a marketplace for advertising on the digital screens inside Greek pharmacies.
+PharmaCast is a marketplace for advertising on the digital screens inside Greek pharmacies.
 Pharmaceutical and health-product companies build their own spots from templates, choose
 which pharmacy screens will show them and pay for airtime. Pharmacies approve what plays on
 their screens and earn a fee. Before a spot can air, the platform checks it against the Greek
@@ -23,7 +23,7 @@ sees only its own pages:
 
 | Account | E-mail | What it is |
 | --- | --- | --- |
-| Network administrator | `admin@pharmscreen.example` | owns the platform and sells the airtime: reviews every spot, sets the prices |
+| Network administrator | `admin@pharmacast.example` | owns the platform and sells the airtime: reviews every spot, sets the prices |
 | Advertiser (5 companies) | `marketing@<company>.example`, for example `marketing@kyklos.example` | buys airtime: makes spots, books screens, pays |
 | Pharmacy (28 pharmacies) | `<pharmacy>@farmakeia.example`, for example `volos@farmakeia.example` | approves what plays on its screens and earns a space fee |
 
@@ -62,7 +62,7 @@ screen mostly shows whatever the pharmacist loaded on a USB stick. Companies tha
 pharmacies want to be on it, but pharmacy advertising is heavily regulated and no one wants to
 be the one who aired an illegal claim.
 
-PharmScreen sells **airtime with the rules built in**:
+PharmaCast sells **airtime with the rules built in**:
 
 - **Advertisers** pay per screen, per week. The price depends on how many screens they book,
   how good each screen is, and how often the spot plays.
