@@ -57,7 +57,7 @@ export const templateFields = (id) => templateById(id)?.fields || ['headline', '
 export const DEFAULT_MEDIA = Object.freeze({
   imageId: null, art: null, fit: 'contain', zoom: 100, posX: 50, posY: 50,
   brightness: 100, contrast: 100, saturation: 100,
-  videoKey: null, videoName: '', videoLength: 0, trimStart: 0, trimEnd: 0, muted: true,
+  videoKey: null, videoName: '', videoLength: 0, videoWidth: 0, videoHeight: 0, trimStart: 0, trimEnd: 0, muted: true,
 });
 
 export const PACKSHOTS = ['box', 'bottle', 'tube', 'spray', 'blister', 'sachet', 'monitor', 'drop'];

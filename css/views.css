@@ -442,3 +442,7 @@ body.is-player { background: #000; overflow: hidden; }
   .playerpage__count { order: 5; margin-left: auto; white-space: normal; text-align: right; }
   .playerpage__bar .btn { min-width: 0; }
 }
+
+.videoideas { display: grid; gap: .6rem; }
+.videoidea { display: grid; gap: .3rem; justify-items: start; padding: .6rem .75rem; border: 1px solid var(--line); border-radius: var(--radius); }
+.videoidea .btn { white-space: normal; text-align: left; height: auto; }

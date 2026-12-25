@@ -1,12 +1,12 @@
 // Demo sign-in.
 //
-// PharmaSpot is a static site: there is no server that could keep a secret. Signing in
+// PharmScreen is a static site: there is no server that could keep a secret. Signing in
 // therefore separates the three sides of the marketplace (the platform owner, the companies
 // that buy airtime, the pharmacies) but it protects nothing. The accounts and their shared
 // password are printed on the sign-in page, and the README says the same.
 
 export const DEMO_PASSWORD = 'demo2026';
-export const ADMIN_EMAIL = 'admin@pharmaspot.example';
+export const ADMIN_EMAIL = 'admin@pharmscreen.example';
 
 /** E-mail addresses are compared without case and without surrounding spaces. */
 export const normaliseEmail = (value) => String(value ?? '').trim().toLowerCase();

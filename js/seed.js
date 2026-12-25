@@ -105,55 +105,55 @@ function creative(id, companyId, name, category, template, duration, fields, sty
 
 function buildCreatives() {
   return [
-    creative('cr-thalapon', 'thalassa', ['Thalapon 500 – πόνος και πυρετός', 'Thalapon 500 – pain and fever'], 'otc', 'image-card', 20, {
+    { ...creative('cr-thalapon', 'thalassa', ['Thalapon 500 – πόνος και πυρετός', 'Thalapon 500 – pain and fever'], 'otc', 'image-card', 20, {
       headline: 'Πονοκέφαλος; Πυρετός;',
       body: 'Ανακούφιση από ήπιο έως μέτριο πόνο.',
       cta: 'Ρώτησε τον φαρμακοποιό σου',
       productName: 'Thalapon 500 mg δισκία', inn: 'παρακεταμόλη',
       usage: 'Για ενήλικες και εφήβους άνω των 12 ετών. Μην υπερβαίνετε τη συνιστώμενη δόση.',
     }, { bg: '#EEF6F3', fg: '#12242B', accent: '#0B6E7A', align: 'center' }, 'box',
-    'Headache? Fever? Relief from mild to moderate pain. Ask your pharmacist.'),
+    'Headache? Fever? Relief from mild to moderate pain. Ask your pharmacist.'), segment: 'pain' },
 
-    creative('cr-thalarin', 'thalassa', ['Thalarin – κρυολόγημα', 'Thalarin – common cold'], 'otc', 'video-motion', 30, {
+    { ...creative('cr-thalarin', 'thalassa', ['Thalarin – κρυολόγημα', 'Thalarin – common cold'], 'otc', 'video-motion', 30, {
       headline: 'Μπουκωμένη μύτη;',
       body: 'Ανακούφιση από τη ρινική συμφόρηση του κρυολογήματος.',
       cta: 'Διάβασε τις οδηγίες χρήσης',
       productName: 'Thalarin 0,1% ρινικό εκνέφωμα', inn: 'ξυλομεταζολίνη',
       usage: 'Για ενήλικες. Όχι για χρήση πάνω από 7 ημέρες.',
     }, { bg: '#0E3B4A', fg: '#FFFFFF', accent: '#7FE3D0', align: 'center' }, 'spray',
-    'Blocked nose? Relief from the nasal congestion of a cold. Read the package leaflet.'),
+    'Blocked nose? Relief from the nasal congestion of a cold. Read the package leaflet.'), segment: 'cold' },
 
-    creative('cr-d3', 'kyklos', ['Kyklos D3 2000 – χειμώνας', 'Kyklos D3 2000 – winter'], 'supplement', 'image-split', 20, {
+    { ...creative('cr-d3', 'kyklos', ['Kyklos D3 2000 – χειμώνας', 'Kyklos D3 2000 – winter'], 'supplement', 'image-split', 20, {
       headline: 'Βιταμίνη D3 για κάθε μέρα',
       body: 'Συμβάλλει στη φυσιολογική λειτουργία του ανοσοποιητικού συστήματος.',
       cta: 'Ζήτησέ το στο φαρμακείο',
       productName: 'Kyklos D3 2000 IU', eofNumber: '45872/12-05-2026',
     }, { bg: '#FFF5DC', fg: '#2B2140', accent: '#6B3FB5' }, 'bottle',
-    'Vitamin D3 for every day. Contributes to the normal function of the immune system. Ask for it at the pharmacy.'),
+    'Vitamin D3 for every day. Contributes to the normal function of the immune system. Ask for it at the pharmacy.'), segment: 'vitamins' },
 
-    creative('cr-magnesium', 'kyklos', ['Kyklos Magnesium Night', 'Kyklos Magnesium Night'], 'supplement', 'text-points', 15, {
+    { ...creative('cr-magnesium', 'kyklos', ['Kyklos Magnesium Night', 'Kyklos Magnesium Night'], 'supplement', 'text-points', 15, {
       headline: 'Μαγνήσιο πριν τον ύπνο',
       p1: 'Βαθύς ύπνος κάθε βράδυ', p2: 'Μία κάψουλα μετά το δείπνο', p3: 'Χωρίς ζάχαρη',
       cta: 'Ρώτησε τον φαρμακοποιό σου',
       productName: 'Kyklos Magnesium Night', eofNumber: '51204/03-09-2026',
     }, { bg: '#1E1B3A', fg: '#FFFFFF', accent: '#B9A4F5' }, null,
-    'Magnesium before bed. Deep sleep every night. One capsule after dinner. Sugar free. Ask your pharmacist.'),
+    'Magnesium before bed. Deep sleep every night. One capsule after dinner. Sugar free. Ask your pharmacist.'), segment: 'magnesium' },
 
-    creative('cr-immuno', 'kyklos', ['Kyklos Immuno C + Zinc', 'Kyklos Immuno C + Zinc'], 'supplement', 'text-statement', 10, {
+    { ...creative('cr-immuno', 'kyklos', ['Kyklos Immuno C + Zinc', 'Kyklos Immuno C + Zinc'], 'supplement', 'text-statement', 10, {
       headline: 'Βιταμίνη C και ψευδάργυρος',
       body: 'Συμβάλλουν στη φυσιολογική λειτουργία του ανοσοποιητικού συστήματος.',
       cta: 'Ρώτησε τον φαρμακοποιό σου',
       productName: 'Kyklos Immuno C + Zinc', eofNumber: '53318/21-10-2026',
     }, { bg: '#F4DF72', fg: '#2B2140', accent: '#6B3FB5', align: 'center' }, null,
-    'Vitamin C and zinc. They contribute to the normal function of the immune system. Ask your pharmacist.'),
+    'Vitamin C and zinc. They contribute to the normal function of the immune system. Ask your pharmacist.'), segment: 'vitamins' },
 
-    creative('cr-sun', 'dermalia', ['Dermalia Sun SPF50+', 'Dermalia Sun SPF50+'], 'cosmetic', 'image-full', 30, {
+    { ...creative('cr-sun', 'dermalia', ['Dermalia Sun SPF50+', 'Dermalia Sun SPF50+'], 'cosmetic', 'image-full', 30, {
       headline: 'Αντηλιακό και τον χειμώνα',
       body: 'Ανάλαφρη υφή για κάθε μέρα, με SPF50+.',
       cta: 'Δοκίμασέ το στο φαρμακείο',
       productName: 'Dermalia Sun SPF50+',
     }, { bg: '#FBEADB', fg: '#3A1F2B', accent: '#B8456B' }, 'tube',
-    'Sunscreen in winter too. A light texture for every day, with SPF50+. Try it at the pharmacy.'),
+    'Sunscreen in winter too. A light texture for every day, with SPF50+. Try it at the pharmacy.'), segment: 'suncare' },
 
     creative('cr-sun-facts', 'dermalia', ['Ο ήλιος δεν κάνει διακοπές', 'The sun takes no holidays'], 'awareness', 'text-qa', 15, {
       headline: 'Χρειάζεται αντηλιακό τον χειμώνα;',
@@ -162,21 +162,21 @@ function buildCreatives() {
     }, { bg: '#3A1F2B', fg: '#FFFFFF', accent: '#F5B38A' }, null,
     'Do you need sunscreen in winter? Yes. Ultraviolet radiation reaches the skin all year, even on cloudy days. Ask your pharmacist for advice.'),
 
-    creative('cr-arm', 'asklepios', ['Πιεσόμετρο Arm+', 'Arm+ blood pressure monitor'], 'device', 'image-split', 20, {
+    { ...creative('cr-arm', 'asklepios', ['Πιεσόμετρο Arm+', 'Arm+ blood pressure monitor'], 'device', 'image-split', 20, {
       headline: 'Μέτρα την πίεσή σου σωστά',
       body: 'Πιεσόμετρο μπράτσου με μεγάλη οθόνη και μνήμη 60 μετρήσεων.',
       cta: 'Δες το στο φαρμακείο',
       productName: 'Asklepios Arm+',
     }, { bg: '#EAF1FB', fg: '#0F2440', accent: '#1F5FA8' }, 'monitor',
-    'Measure your blood pressure properly. Upper-arm monitor with a large display and memory for 60 readings. See it at the pharmacy.'),
+    'Measure your blood pressure properly. Upper-arm monitor with a large display and memory for 60 readings. See it at the pharmacy.'), segment: 'pressure' },
 
-    creative('cr-tea', 'elaia', ['Elaia Τσάι του βουνού', 'Elaia Mountain tea'], 'parapharmacy', 'text-statement', 10, {
+    { ...creative('cr-tea', 'elaia', ['Elaia Τσάι του βουνού', 'Elaia Mountain tea'], 'parapharmacy', 'text-statement', 10, {
       headline: 'Ζεστό φλιτζάνι, ήρεμο βράδυ',
       body: 'Τσάι του βουνού από τον Όλυμπο, χωρίς καφεΐνη.',
       cta: 'Ζήτησέ το στο ταμείο',
       productName: 'Elaia Τσάι του βουνού',
     }, { bg: '#F2F5E1', fg: '#22280A', accent: '#5F6E10' }, null,
-    'A warm cup, a calm evening. Mountain tea from Olympus, caffeine free. Ask for it at the counter.'),
+    'A warm cup, a calm evening. Mountain tea from Olympus, caffeine free. Ask for it at the counter.'), segment: 'herbal' },
   ];
 }
 

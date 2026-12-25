@@ -14,6 +14,8 @@ import { TEMPLATES, TEMPLATE_KINDS, templateById, DEFAULT_MEDIA, PACKSHOTS, defa
 import { countWords } from '../core/text.js';
 import { DURATIONS } from '../core/pricing.js';
 import { scaleImage, storeVideo, removeVideo, attachVideos } from '../media.js';
+import { videoIdeas, videoChecks } from '../core/video.js';
+import { SEGMENTS, segmentOf } from '../core/segments.js';
 import { findingsList, mandatoryList, complianceChip, coachChip, refTag, nameOf } from './parts.js';
 import { startWizard } from './wizard.js';
 
@@ -65,7 +67,10 @@ const listView = {
           <h1>${esc(tr('Στούντιο', 'Studio'))}</h1>
           <p class="lede">${esc(tr('Φτιάξε το σποτ σου από πρότυπο: κείμενο, εικόνα ή βίντεο. Ο έλεγχος κανόνων και ο ad coach τρέχουν όσο γράφεις.', 'Build your spot from a template: text, image or video. The rule check and the ad coach run as you type.'))}</p>
         </div>
-        <div class="page__actions"><a class="btn btn--primary" href="#/studio/new">${icon('plus')}${esc(tr('Νέο σποτ', 'New spot'))}</a></div>
+        <div class="page__actions">
+          <button type="button" class="btn" data-action="studio-new-video">${icon('upload')}${esc(tr('Ανέβασε το βίντεό σου', 'Upload your video'))}</button>
+          <button type="button" class="btn btn--primary" data-action="studio-new-any">${icon('plus')}${esc(tr('Νέο σποτ', 'New spot'))}</button>
+        </div>
       </header>
       ${flagged ? `<div class="note note--warn">${icon('alert')}<div>${esc(tr(
         `${flagged === 1 ? 'Ένα σποτ δεν περνά' : flagged + ' σποτ δεν περνούν'} τον έλεγχο κανόνων και δεν μπορ${flagged === 1 ? 'εί' : 'ούν'} να κλείσ${flagged === 1 ? 'ει' : 'ουν'} οθόνες. Άνοιξέ ${flagged === 1 ? 'το' : 'τα'} για να δεις τι θέλει διόρθωση.`,
@@ -105,6 +110,21 @@ on('studio-book', (el) => startWizard({ creativeId: el.dataset.id }));
 /* ================================================================== new spot */
 
 let pickedCategory = null;
+let wantsVideo = false;
+
+function newVideoSpot(category) {
+  const c = createCreative(companyId(), category, 'video-upload');
+  pickedCategory = null;
+  wantsVideo = false;
+  go('studio/' + c.id);
+}
+
+on('studio-new-video', () => {
+  wantsVideo = true;
+  pickedCategory = null;
+  go('studio/new');
+});
+on('studio-new-any', () => { wantsVideo = false; go('studio/new'); });
 
 const SAMPLE_TEXT = {
   headline: ['Ο τίτλος σου εδώ', 'Your headline here'],
@@ -163,7 +183,7 @@ const newView = {
       <a class="crumb" href="#/studio">${icon('chevron-left')}${esc(tr('Στούντιο', 'Studio'))}</a>
       <header class="page__head"><div>
         <h1>${esc(tr('Νέο σποτ', 'New spot'))}</h1>
-        <p class="lede">${esc(tr('Πρώτα η κατηγορία του προϊόντος: από αυτήν εξαρτώνται οι κανόνες που ισχύουν.', 'First the product category: it decides which rules apply.'))}</p>
+        <p class="lede">${esc(wantsVideo ? tr('Διάλεξε την κατηγορία του προϊόντος και θα ανοίξει αμέσως η σελίδα για να ανεβάσεις το βίντεό σου.', 'Choose the product category and the page for uploading your video opens straight away.') : tr('Πρώτα η κατηγορία του προϊόντος: από αυτήν εξαρτώνται οι κανόνες που ισχύουν.', 'First the product category: it decides which rules apply.'))}</p>
       </div></header>
       <section class="section">
         <div class="section__head"><h2>${esc(tr('1. Τι διαφημίζεις;', '1. What are you advertising?'))}</h2></div>
@@ -178,6 +198,7 @@ const newView = {
 
 on('new-category', (el) => {
   pickedCategory = el.dataset.id;
+  if (wantsVideo && categoryAllowed(pickedCategory)) { newVideoSpot(pickedCategory); return; }
   refresh();
   document.getElementById('new-step-2')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
 });
@@ -282,6 +303,7 @@ function bookButton() {
 function updatePanels(root = document) {
   setRegion('ed-book', bookButton());
   setRegion('ed-preview', previewHtml());
+  setRegion('ed-videotips', videoTips());
   setRegion('ed-compliance', compliancePanel());
   setRegion('ed-coach', coachPanel());
   attachVideos(root, { play: view.playing, missingText: tr('Το βίντεο δεν βρέθηκε σε αυτόν τον browser', 'The video was not found in this browser') });
@@ -320,7 +342,11 @@ function productSection() {
   if (cat === 'awareness') {
     fields = `<div class="note note--plain">${icon('info')}<div>${esc(tr('Ένα ενημερωτικό μήνυμα δεν αναφέρει προϊόν ή δραστική ουσία. Η εταιρεία σου εμφανίζεται ως υποστηρικτής, στο κάτω μέρος.', 'An awareness message names no product or active substance. Your company appears as supporter, at the bottom.'))}</div></div>`;
   } else {
-    fields = textField('productName');
+    const types = Object.entries(SEGMENTS[cat] || {}).map(([id, name]) => `<option value="${id}" ${segmentOf(draft) === id ? 'selected' : ''}>${esc(L(name))}</option>`).join('');
+    fields = `<div class="field"><label class="field__label" for="ed-segment">${esc(tr('Είδος προϊόντος', 'Product type'))}</label>
+      <select class="select" id="ed-segment" data-change="ed-segment">${types}</select>
+      <span class="field__hint">${esc(tr('Κάθε φαρμακείο δέχεται μία εταιρεία ανά είδος τις ίδιες ημερομηνίες.', 'Each pharmacy takes one company per product type on the same dates.'))}</span></div>`;
+    fields += textField('productName');
     if (cat === 'otc') {
       fields += textField('inn', { placeholder: tr('π.χ. παρακεταμόλη', 'e.g. paracetamol') });
       fields += textField('usage', { multiline: true, hint: tr('Εμφανίζεται στο κάτω μέρος του σποτ, μαζί με την υποχρεωτική σήμανση.', 'Shown at the bottom of the spot, with the mandatory notice.') });
@@ -406,6 +432,21 @@ function imageSection() {
   </fieldset>`;
 }
 
+function videoTips() {
+  const checks = videoChecks(draft.media, draft.duration, view.orientation);
+  if (!checks.length) return '';
+  return `<ul class="coach__list">${checks.map((c) => `<li class="coach__item ${c.ok ? 'is-ok' : 'is-miss'}">${icon(c.ok ? 'check' : 'alert')}<div><p>${esc(L(c.msg))}</p></div></li>`).join('')}</ul>`;
+}
+
+function videoIdeaList() {
+  return `<div class="field"><span class="field__label">${esc(tr('Προτάσεις για το βίντεο', 'Video ideas'))}</span>
+    <div class="videoideas">${videoIdeas(draft.category).map((i) => `<div class="videoidea">
+      <b>${esc(L(i.name))}</b><span class="field__hint">${esc(L(i.shots))}</span>
+      <button type="button" class="btn btn--small" data-action="ed-video-idea" data-id="${i.id}">${esc(tr('Βάλε τίτλο', 'Use title'))}: «${esc(L(i.headline))}»</button>
+    </div>`).join('')}</div>
+    <span class="field__hint">${esc(tr('Κράτα το σύντομο, με καθαρό πλάνο και λίγο κείμενο. Ο έλεγχος κανόνων δεν «βλέπει» το βίντεο: το ελέγχει ο διαχειριστής.', 'Keep it short, clear and light on text. The rule check cannot see inside the video: the administrator reviews it.'))}</span></div>`;
+}
+
 function videoSection() {
   const m = draft.media;
   const has = Boolean(m.videoKey);
@@ -428,6 +469,8 @@ function videoSection() {
       <span class="field__hint">${esc(tr('MP4 ή WebM έως 80 MB. Αποθηκεύεται μόνο σε αυτόν τον browser.', 'MP4 or WebM up to 80 MB. It is stored in this browser only.'))}</span>
     </div>
     ${body}
+    <div data-region="ed-videotips">${videoTips()}</div>
+    ${videoIdeaList()}
   </fieldset>`;
 }
 
@@ -531,6 +574,8 @@ onChange('ed-category', (el) => {
   changed({ full: true });
 });
 
+onChange('ed-segment', (el) => { draft.segment = el.value; changed(); });
+
 onChange('ed-template', (el) => {
   const next = templateById(el.value);
   if (!next) return;
@@ -607,7 +652,7 @@ onChange('ed-upload-video', async (el) => {
   const previous = draft.media.videoKey;
   try {
     const stored = await storeVideo(file, nextId('vid'));
-    Object.assign(draft.media, { videoKey: stored.key, videoName: stored.name, videoLength: stored.length, trimStart: 0, trimEnd: stored.length ? Math.min(stored.length, draft.duration) : 0 });
+    Object.assign(draft.media, { videoKey: stored.key, videoName: stored.name, videoLength: stored.length, videoWidth: stored.width, videoHeight: stored.height, trimStart: 0, trimEnd: stored.length ? Math.min(stored.length, draft.duration) : 0 });
     changed({ full: true });
     flushSave();
     if (previous && !state.campaigns.some((c) => c.creative?.media?.videoKey === previous)) removeVideo(previous);
@@ -629,6 +674,15 @@ on('ed-remove-video', () => {
   changed({ full: true });
   flushSave();
   if (key && !state.campaigns.some((c) => c.creative?.media?.videoKey === key)) removeVideo(key);
+});
+
+on('ed-video-idea', (el) => {
+  const i = videoIdeas(draft.category).find((x) => x.id === el.dataset.id);
+  if (!i) return;
+  Object.assign(draft.fields, { headline: L(i.headline), cta: L(i.cta) });
+  delete draft.gloss;
+  changed({ full: true });
+  toast(tr('Ο τίτλος μπήκε στο σποτ.', 'The title was added to the spot.'));
 });
 
 onChange('ed-trim', (el) => {

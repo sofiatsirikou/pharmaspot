@@ -1,4 +1,4 @@
-// PharmaSpot: start-up, the page frame (header, account, language) and rendering.
+// PharmScreen: start-up, the page frame (header, account, language) and rendering.
 
 import {
   loadState, state, setLang, signOut, resetDemo, actorEntity, role, signedIn, pendingRequestCount,
@@ -22,7 +22,7 @@ import './views/pharmacy.js';
 import './views/admin.js';
 import './views/playerview.js';
 
-const TAGLINE = ['Διαφήμιση στο φαρμακείο, με κανόνες.', 'Pharmacy advertising, by the rules.'];
+const TAGLINE = ['Κάθε φαρμακείο, μια οθόνη. Κάθε οθόνη, μια ευκαιρία.', 'Every pharmacy, a screen. Every screen, an opportunity.'];
 
 const ROLE_NAMES = {
   advertiser: ['Διαφημιζόμενος', 'Advertiser'],
@@ -44,6 +44,7 @@ const NAV = {
     ['home', 'screen', ['Οι οθόνες μου', 'My screens']],
     ['requests', 'inbox', ['Αιτήματα', 'Requests']],
     ['earnings', 'wallet', ['Έσοδα', 'Earnings']],
+    ['rental', 'screen', ['Ενοικίαση', 'Rental']],
     ['preferences', 'sliders', ['Προτιμήσεις', 'Preferences']],
     ['pricing', 'euro', ['Τιμολόγηση', 'Pricing']],
     ['legal', 'scale', ['Νομικά', 'Legal']],
@@ -79,16 +80,16 @@ function header(navKey) {
   const who = r ? `
         <div class="who" title="${esc(account?.email || '')}">
           ${avatar(r, entity)}
-          <span class="who__text"><span class="who__role">${esc(L(ROLE_NAMES[r]))}</span><span class="who__name">${esc(r === 'admin' ? 'PharmaSpot' : L(entity.name))}</span></span>
+          <span class="who__text"><span class="who__role">${esc(L(ROLE_NAMES[r]))}</span><span class="who__name">${esc(r === 'admin' ? 'PharmScreen' : L(entity.name))}</span></span>
           <button type="button" class="who__out" data-action="sign-out" aria-label="${esc(tr('Αποσύνδεση', 'Sign out'))}" title="${esc(tr('Αποσύνδεση', 'Sign out'))}">${icon('logout')}<span>${esc(tr('Αποσύνδεση', 'Sign out'))}</span></button>
         </div>` : '';
   return `
   <a class="skip" href="#main">${esc(tr('Μετάβαση στο περιεχόμενο', 'Skip to content'))}</a>
   <header class="top ${r ? '' : 'top--guest'}">
     <div class="top__row">
-      <a class="brand" href="#/${r ? 'home' : 'login'}" aria-label="PharmaSpot">
-        <span class="brand__mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg></span>
-        <span class="brand__name">PharmaSpot</span>
+      <a class="brand" href="#/${r ? 'home' : 'login'}" aria-label="PharmScreen">
+        <span class="brand__mark" aria-hidden="true"><img src="favicon.svg" alt=""></span>
+        <span class="brand__name">PharmScreen</span>
       </a>
       ${r ? `<nav class="nav" aria-label="${esc(tr('Ενότητες', 'Sections'))}">${links}</nav>` : ''}
       <div class="top__tools">${who}
@@ -108,7 +109,7 @@ function header(navKey) {
 const footer = () => `
   <footer class="foot">
     <div class="foot__row">
-      <p><b>PharmaSpot.</b> ${esc(L(TAGLINE))} ${esc(tr('Demo πανεπιστημιακής εργασίας: όλες οι εταιρείες, τα φαρμακεία και τα προϊόντα είναι φανταστικά. Ο έλεγχος συμμόρφωσης είναι βοήθημα προελέγχου, όχι νομική συμβουλή.', 'University project demo: every company, pharmacy and product is fictional. The compliance check is a screening aid, not legal advice.'))}</p>
+      <p><b>PharmScreen.</b> ${esc(L(TAGLINE))} ${esc(tr('Demo πανεπιστημιακής εργασίας: όλες οι εταιρείες, τα φαρμακεία και τα προϊόντα είναι φανταστικά. Ο έλεγχος συμμόρφωσης είναι βοήθημα προελέγχου, όχι νομική συμβουλή.', 'University project demo: every company, pharmacy and product is fictional. The compliance check is a screening aid, not legal advice.'))}</p>
       <p><button type="button" class="linkbtn" data-action="reset-demo">${esc(tr('Επαναφορά δεδομένων demo', 'Reset demo data'))}</button></p>
     </div>
   </footer>`;
@@ -155,7 +156,7 @@ function render({ keep = false } = {}) {
   app.innerHTML = chrome
     ? `${header(route.nav || path.split('/')[0])}<main class="page ${route.narrow ? 'page--narrow' : ''}" id="main" tabindex="-1">${html}</main>${footer()}`
     : html;
-  document.title = `${view.title ? view.title(params) + ' – ' : ''}PharmaSpot`;
+  document.title = `${view.title ? view.title(params) + ' – ' : ''}PharmScreen`;
 
   if (view.mount) {
     try { cleanup = view.mount(app, params, query) || null; } catch (error) { console.error(error); }
@@ -223,8 +224,8 @@ function showWelcome() {
   };
   const body = `
     <p class="welcome__lede">${esc(tr(
-      'Το PharmaSpot είναι αγορά διαφήμισης για τις ψηφιακές οθόνες των φαρμακείων. Οι εταιρείες φτιάχνουν σποτ από πρότυπα, διαλέγουν οθόνες και πληρώνουν χρόνο προβολής. Κάθε σποτ ελέγχεται με τους κανόνες διαφήμισης προϊόντων φαρμακείου πριν παιχτεί.',
-      'PharmaSpot is an advertising marketplace for the digital screens inside pharmacies. Companies make spots from templates, choose screens and pay for airtime. Every spot is checked against the advertising rules for pharmacy products before it airs.'))}</p>
+      'Το PharmScreen είναι αγορά διαφήμισης για τις ψηφιακές οθόνες των φαρμακείων. Οι εταιρείες φτιάχνουν σποτ από πρότυπα, διαλέγουν οθόνες και πληρώνουν χρόνο προβολής. Κάθε σποτ ελέγχεται με τους κανόνες διαφήμισης προϊόντων φαρμακείου πριν παιχτεί.',
+      'PharmScreen is an advertising marketplace for the digital screens inside pharmacies. Companies make spots from templates, choose screens and pay for airtime. Every spot is checked against the advertising rules for pharmacy products before it airs.'))}</p>
     <p class="welcome__how">${esc(tr(
       `Κάθε πλευρά συνδέεται με τον δικό της λογαριασμό και βλέπει μόνο τα δικά της. Οι λογαριασμοί είναι έτοιμοι, με κοινό κωδικό ${DEMO_PASSWORD}· για να αλλάξεις πλευρά, αποσυνδέσου και συνδέσου με άλλον.`,
       `Each side signs in with its own account and sees only its own pages. The accounts are ready-made and share the password ${DEMO_PASSWORD}; to change side, sign out and sign in with another one.`))}</p>

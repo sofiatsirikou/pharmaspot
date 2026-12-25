@@ -1,10 +1,10 @@
-# PharmaSpot
+# PharmScreen
 
 **Live demo: https://sofiatsirikou.github.io/pharmaspot/**
 
-*Διαφήμιση στο φαρμακείο, με κανόνες. / Pharmacy advertising, by the rules.*
+*Κάθε φαρμακείο, μια οθόνη. Κάθε οθόνη, μια ευκαιρία. / Every pharmacy, a screen. Every screen, an opportunity.*
 
-PharmaSpot is a marketplace for advertising on the digital screens inside Greek pharmacies.
+PharmScreen is a marketplace for advertising on the digital screens inside Greek pharmacies.
 Pharmaceutical and health-product companies build their own spots from templates, choose
 which pharmacy screens will show them and pay for airtime. Pharmacies approve what plays on
 their screens and earn a fee. Before a spot can air, the platform checks it against the Greek
@@ -23,7 +23,7 @@ sees only its own pages:
 
 | Account | E-mail | What it is |
 | --- | --- | --- |
-| Network administrator | `admin@pharmaspot.example` | owns the platform and sells the airtime: reviews every spot, sets the prices |
+| Network administrator | `admin@pharmscreen.example` | owns the platform and sells the airtime: reviews every spot, sets the prices |
 | Advertiser (5 companies) | `marketing@<company>.example`, for example `marketing@kyklos.example` | buys airtime: makes spots, books screens, pays |
 | Pharmacy (28 pharmacies) | `<pharmacy>@farmakeia.example`, for example `volos@farmakeia.example` | approves what plays on its screens and earns a space fee |
 
@@ -62,7 +62,7 @@ screen mostly shows whatever the pharmacist loaded on a USB stick. Companies tha
 pharmacies want to be on it, but pharmacy advertising is heavily regulated and no one wants to
 be the one who aired an illegal claim.
 
-PharmaSpot sells **airtime with the rules built in**:
+PharmScreen sells **airtime with the rules built in**:
 
 - **Advertisers** pay per screen, per week. The price depends on how many screens they book,
   how good each screen is, and how often the spot plays.
@@ -89,7 +89,7 @@ PharmaSpot sells **airtime with the rules built in**:
     needed); your own uploaded video with a title band.
   - Editing: all texts, 8 colour palettes plus custom colours, alignment; picture upload with
     fit, zoom, position, brightness, contrast and saturation; 8 built-in pack-shot drawings;
-    video upload with trim and mute; spot length 10, 15, 20 or 30 seconds; preview in landscape
+    video upload with a shortcut from the studio, ready video ideas, checks on the file, trim and mute; spot length 10, 15, 20 or 30 seconds; preview in landscape
     and portrait inside a screen bezel, with a play button.
   - **Rule check** that runs as you type, with the legal reference of every finding and a
     one-click "remove the phrase".
@@ -101,6 +101,8 @@ PharmaSpot sells **airtime with the rules built in**:
   shown"; screens that are full or whose pharmacy does not accept the category are disabled
   with the reason); frequency, dates and name with a live price panel; automatic check,
   attestations, submit. Drafts can be saved and resumed.
+- **Exclusivity**: one company per product type in each pharmacy on the same dates. Screens of a
+  taken pharmacy show as sold out in the wizard until that campaign ends.
 - **Campaign page**: a 5-step progress bar, the price breakdown, each pharmacy's answer, the
   scheduled plays to date and the plays recorded in this browser.
 - **Network** (map and table of every screen), **Pricing**, **Legal framework**.
@@ -111,6 +113,8 @@ PharmaSpot sells **airtime with the rules built in**:
 - **Requests**: accept or decline (with a reason) each approved campaign that asks for your
   screens, with the spot, the plan and your fee in front of you.
 - **Earnings**: the fixed space fee per campaign and what has been earned to date.
+- **Screen rental**: a screen can be rented from the platform (15 EUR a month, set by the
+  administrator); the rent comes out of the pharmacy fee and never exceeds it.
 - **Category preferences**: which product categories you accept, and which you accept
   automatically.
 

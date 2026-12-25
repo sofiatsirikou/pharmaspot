@@ -35,15 +35,15 @@ function release(key) {
   }
 }
 
-/** Read the length of a video file in seconds. */
-function videoLength(file) {
+/** Read the length (seconds) and picture size of a video file. */
+function videoInfo(file) {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const probe = document.createElement('video');
     const done = (fn, value) => { URL.revokeObjectURL(url); fn(value); };
     probe.preload = 'metadata';
     probe.muted = true;
-    probe.onloadedmetadata = () => done(resolve, Number.isFinite(probe.duration) ? probe.duration : 0);
+    probe.onloadedmetadata = () => done(resolve, { length: Number.isFinite(probe.duration) ? probe.duration : 0, width: probe.videoWidth, height: probe.videoHeight });
     probe.onerror = () => done(reject, new Error('bad-video'));
     probe.src = url;
   });
@@ -56,9 +56,9 @@ function videoLength(file) {
 export async function storeVideo(file, key) {
   if (!file || !String(file.type).startsWith('video/')) throw new Error('bad-video');
   if (file.size > MAX_VIDEO_BYTES) throw new Error('too-large');
-  const length = await videoLength(file);
+  const { length, width, height } = await videoInfo(file);
   await withStore('readwrite', (store) => store.put(file, key));
-  return { key, name: file.name, length: Math.round(length * 10) / 10 };
+  return { key, name: file.name, length: Math.round(length * 10) / 10, width, height };
 }
 
 export async function videoUrl(key) {

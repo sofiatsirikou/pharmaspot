@@ -127,7 +127,7 @@ function adminForm() {
     <fieldset><legend>${esc(tr('Έκπτωση όγκου', 'Volume discount'))}</legend>
       ${p.volume.map((v, i) => `<div class="formgrid formgrid--2">${input(`volume.${i}.min`, esc(tr('Από οθόνες', 'From screens')), v.min, { step: '1', min: '1' })}${input(`volume.${i}.pct`, esc(tr('Έκπτωση', 'Discount')), v.pct, { step: '0.5', suffix: '%' })}</div>`).join('')}</fieldset>
     <fieldset><legend>${esc(tr('Φόρος και αμοιβή φαρμακείου', 'Tax and pharmacy fee'))}</legend>
-      <div class="formgrid formgrid--3">${input('vatPct', esc(tr('ΦΠΑ', 'VAT')), p.vatPct, { step: '0.5', suffix: '%' })}${input('pharmacySharePct', esc(tr('Αμοιβή φαρμακείου', 'Pharmacy fee')), p.pharmacySharePct, { step: '0.5', suffix: tr('% της καθαρής αξίας', '% of the net price') })}</div></fieldset>
+      <div class="formgrid formgrid--3">${input('vatPct', esc(tr('ΦΠΑ', 'VAT')), p.vatPct, { step: '0.5', suffix: '%' })}${input('pharmacySharePct', esc(tr('Αμοιβή φαρμακείου', 'Pharmacy fee')), p.pharmacySharePct, { step: '0.5', suffix: tr('% της καθαρής αξίας', '% of the net price') })}${input('screenRent', esc(tr('Ενοίκιο οθόνης', 'Screen rent')), p.screenRent ?? 15, { step: '1', min: '0', suffix: tr('€ τον μήνα', '€ a month') })}</div></fieldset>
     <div class="row">
       <button type="submit" class="btn btn--primary">${icon('check')}${esc(tr('Αποθήκευση παραμέτρων', 'Save parameters'))}</button>
       <button type="button" class="btn" data-action="pricing-reset" ${pricingIsDefault() ? 'disabled' : ''}>${icon('refresh')}${esc(tr('Επαναφορά αρχικών τιμών', 'Back to the defaults'))}</button>
@@ -195,6 +195,7 @@ onSubmit('pricing-save', (form) => {
   const number = (key) => Number(String(data[key]).replace(',', '.'));
   next.base = number('base');
   next.capacity = number('capacity');
+  next.screenRent = number('screenRent');
   for (const t of ['A', 'B', 'C']) next.tier[t] = number('tier.' + t);
   for (const d of DURATIONS) next.duration[d] = number('duration.' + d);
   next.volume = next.volume.map((v, i) => ({ min: number(`volume.${i}.min`), pct: number(`volume.${i}.pct`) }));

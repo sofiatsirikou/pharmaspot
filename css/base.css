@@ -1,4 +1,4 @@
-/* PharmaSpot: tokens, type and the app shell.
+/* PharmScreen: tokens, type and the app shell.
    One type family (Commissioner, with Greek): plain for reading, flared for headings. */
 
 @font-face {
@@ -212,3 +212,12 @@ table { border-collapse: collapse; width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+/* Seven pharmacy sections have to fit beside the account name. */
+@media (min-width: 74.01rem) and (max-width: 92rem) { .nav__link { padding-inline: .34rem; } .nav { margin-left: .25rem; } }
+
+/* Logo: four leaves around a screen. */
+.brand__mark { background: none; padding: 0; width: 2.25rem; height: 2.25rem; }
+.brand__mark img { display: block; width: 100%; height: 100%; }
+.brand__mark { box-shadow: none; border-radius: 0; }
+.brand__mark::after { content: none; }

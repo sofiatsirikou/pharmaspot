@@ -5,11 +5,12 @@ import { on, onChange, esc, icon, toast, openDialog, emptyState, phaseChip, tier
 import { tr, L, money, num, pct, count, date, dateRange } from '../i18n.js';
 import {
   state, today, pharmacy, company, campaign, screensOf, phase, requestsFor, pendingRequestCount, decideRequest,
-  pharmacyFee, liveCampaignsOn, loadToday, setPreference, checkOf, screen,
+  pharmacyFee, liveCampaignsOn, loadToday, setPreference, setScreenRented, checkOf, screen,
 } from '../store.js';
 import { bezel } from '../spot.js';
 import { elapsedShare } from '../core/schedule.js';
 import { CATEGORIES, CATEGORY_IDS } from '../core/compliance.js';
+import { feeInMonth, rentalSummary } from '../core/rental.js';
 import { mountMiniPlayers } from '../player.js';
 import { nameOf, campaignSpot, findingsList, attestationList, complianceChip, refTag } from './parts.js';
 
@@ -229,10 +230,54 @@ const earningsView = {
           <tbody>${rows}</tbody>
           <tfoot><tr><td colspan="4">${esc(tr('Σύνολο', 'Total'))}</td><td class="right nowrap">${money(total)}</td><td class="right nowrap">${money(earned)}</td></tr></tfoot>
         </table></div>` : emptyState(tr('Κανένα έσοδο ακόμη', 'No earnings yet'), tr('Όταν αποδεχτείς ένα αίτημα και ο διαφημιζόμενος πληρώσει, η αμοιβή σου εμφανίζεται εδώ.', 'When you accept a request and the advertiser pays, your fee appears here.'), `<a class="btn" href="#/requests">${esc(tr('Δες τα αιτήματα', 'See the requests'))}</a>`)}
-        <p class="field__hint tablehint">${esc(tr('Τα ποσά είναι καθαρά, χωρίς ΦΠΑ. ', 'Amounts are net of VAT. '))}<a href="#/pricing">${esc(tr('Πώς υπολογίζεται η αμοιβή', 'How the fee is worked out'))}</a></p>
+        <p class="field__hint tablehint">${esc(tr('Τα ποσά είναι καθαρά, χωρίς ΦΠΑ. ', 'Amounts are net of VAT. '))}<a href="#/pricing">${esc(tr('Πώς υπολογίζεται η αμοιβή', 'How the fee is worked out'))}</a>. ${esc(tr('Το ενοίκιο οθόνης, αν υπάρχει, φαίνεται στην', 'Screen rent, if any, is shown under'))} <a href="#/rental">${esc(tr('Ενοικίαση οθόνης', 'Screen rental'))}</a>.</p>
       </section>`;
   },
 };
+
+/* ================================================================== screen rental */
+
+const rentalView = {
+  title: () => tr('Ενοικίαση οθόνης', 'Screen rental'),
+  render() {
+    const p = me();
+    const rent = state.pricing.screenRent ?? 15;
+    const mine = screensOf(p.id);
+    const rented = mine.filter((s) => p.rented?.[s.id]).length;
+    const income = requestsFor(p.id).filter((c) => c.decisions[p.id].status === 'accepted')
+      .reduce((sum, c) => sum + feeInMonth(pharmacyFee(c, p.id), c.start, c.end, today()), 0);
+    const sum = rentalSummary(income, rented, rent);
+    const rows = mine.map((s) => `<tr>
+      <td><span class="ledger__main">${tierBadge(s.quality.tier)} ${esc(screenSpec(s))}</span></td>
+      <td><label class="switch"><input type="checkbox" id="rent-${esc(s.id)}" data-change="rent" data-screen="${esc(s.id)}" ${p.rented?.[s.id] ? 'checked' : ''}><span>${esc(p.rented?.[s.id] ? tr('Ενοικιασμένη από το PharmScreen', 'Rented from PharmScreen') : tr('Δική μου οθόνη', 'My own screen'))}</span></label></td>
+      <td class="right nowrap">${p.rented?.[s.id] ? money(rent) : '–'}</td>
+    </tr>`).join('');
+    return `
+      <header class="page__head"><div>
+        <h1>${esc(tr('Ενοικίαση οθόνης', 'Screen rental'))}</h1>
+        <p class="lede">${esc(tr(`Δεν έχεις οθόνη; Τη δίνει το PharmScreen με ${money(rent)} τον μήνα. Το ενοίκιο αφαιρείται από την αμοιβή σου, δεν πληρώνεις τίποτα από την τσέπη σου.`, `No screen? PharmScreen provides one for ${money(rent)} a month. The rent comes out of your fee; you pay nothing out of pocket.`))}</p>
+      </div></header>
+      <div class="note note--ok">${icon('shield')}<div>${esc(tr('Αν η αμοιβή ενός μήνα δεν φτάνει για το ενοίκιο, κρατάμε όση υπάρχει και δεν χρωστάς τη διαφορά.', 'If a month\'s fee does not cover the rent, we keep what there is and you owe no difference.'))}</div></div>
+      <dl class="figures" style="margin-top:1.5rem">
+        ${figure(tr('Αμοιβή επόμενων 30 ημερών', 'Fee, next 30 days'), money(income), tr('εκτίμηση από αποδεκτές καμπάνιες', 'estimate from accepted campaigns'))}
+        ${figure(tr('Ενοίκιο', 'Rent'), money(sum.charged), tr(`από ${money(sum.rent)} τον μήνα`, `of ${money(sum.rent)} a month`))}
+        ${figure(tr('Σου μένουν', 'You keep'), money(sum.payout), tr('καθαρά', 'net'))}
+      </dl>
+      <section class="section">
+        <div class="section__head"><h2>${esc(tr('Οι οθόνες σου', 'Your screens'))}</h2></div>
+        <div class="tablewrap"><table class="ledger">
+          <thead><tr><th>${esc(tr('Οθόνη', 'Screen'))}</th><th>${esc(tr('Τρόπος', 'Arrangement'))}</th><th class="right">${esc(tr('Ενοίκιο τον μήνα', 'Rent a month'))}</th></tr></thead>
+          <tbody>${rows}</tbody></table></div>
+        <p class="field__hint tablehint">${esc(tr('Demo: τα ποσά είναι ενδεικτικά και δεν γίνεται πραγματική χρέωση.', 'Demo: the amounts are illustrative and nothing is really charged.'))}</p>
+      </section>`;
+  },
+};
+
+onChange('rent', (el) => {
+  setScreenRented(state.actor.id, el.dataset.screen, el.checked);
+  toast(tr('Η επιλογή αποθηκεύτηκε.', 'Your choice was saved.'));
+  refresh();
+});
 
 /* ================================================================== preferences */
 
@@ -277,4 +322,5 @@ onChange('pref', (el) => {
 const PHARMACY = ['pharmacy'];
 route('requests', { view: requestsView, roles: PHARMACY, nav: 'requests' });
 route('earnings', { view: earningsView, roles: PHARMACY, nav: 'earnings' });
+route('rental', { view: rentalView, roles: PHARMACY, nav: 'rental' });
 route('preferences', { view: preferencesView, roles: PHARMACY, nav: 'preferences' });

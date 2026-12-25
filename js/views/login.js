@@ -11,7 +11,7 @@ import { mountMiniPlayers } from '../player.js';
 import { REGIONS } from '../seed.js';
 import { authenticate, accountByEmail, DEMO_PASSWORD, ADMIN_EMAIL } from '../core/auth.js';
 
-const TAGLINE = ['Διαφήμιση στο φαρμακείο, με κανόνες.', 'Pharmacy advertising, by the rules.'];
+const TAGLINE = ['Κάθε φαρμακείο, μια οθόνη. Κάθε οθόνη, μια ευκαιρία.', 'Every pharmacy, a screen. Every screen, an opportunity.'];
 
 // What the visitor has typed. It lives here, not in the saved state: nothing typed into the
 // password box is ever written to storage.
@@ -111,8 +111,8 @@ function render(params, query) {
     <div class="login__intro">
       <h1 class="login__title">${esc(L(TAGLINE))}</h1>
       <p class="login__lede">${esc(tr(
-        'Το PharmaSpot είναι αγορά διαφήμισης για τις ψηφιακές οθόνες των φαρμακείων. Οι εταιρείες φτιάχνουν σποτ από πρότυπα, διαλέγουν οθόνες και πληρώνουν χρόνο προβολής. Κάθε σποτ ελέγχεται με τους κανόνες διαφήμισης προϊόντων φαρμακείου πριν παιχτεί.',
-        'PharmaSpot is an advertising marketplace for the digital screens inside pharmacies. Companies make spots from templates, choose screens and pay for airtime. Every spot is checked against the advertising rules for pharmacy products before it airs.'))}</p>
+        'Το PharmScreen είναι αγορά διαφήμισης για τις ψηφιακές οθόνες των φαρμακείων. Οι εταιρείες φτιάχνουν σποτ από πρότυπα, διαλέγουν οθόνες και πληρώνουν χρόνο προβολής. Κάθε σποτ ελέγχεται με τους κανόνες διαφήμισης προϊόντων φαρμακείου πριν παιχτεί.',
+        'PharmScreen is an advertising marketplace for the digital screens inside pharmacies. Companies make spots from templates, choose screens and pay for airtime. Every spot is checked against the advertising rules for pharmacy products before it airs.'))}</p>
       ${s ? `<div class="login__screen">${bezel(`<div data-miniplayer data-screen="${esc(s.id)}" class="miniplayer"></div>`, { orientation: 'landscape', live: true, caption })}</div>` : ''}
     </div>
 

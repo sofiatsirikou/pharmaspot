@@ -1,6 +1,7 @@
 // Campaign wizard: 1. pick a compliant spot, 2. pick screens, frequency and dates with a
 // live price, 3. automatic check, attestations and submit. Drafts can be saved and resumed.
 
+import { SEGMENTS, segmentOf } from '../core/segments.js';
 import { route, go, refresh } from '../router.js';
 import { on, onChange, onInput, esc, icon, toast, confirmDialog, tierBadge, scoreBreakdown, screenSpec, categoryChip, AREA_NAMES, POSITION_NAMES, emptyState } from '../ui.js';
 import { tr, L, money, num, pct, count, date } from '../i18n.js';
@@ -50,7 +51,7 @@ const spot = () => (wiz().creativeId ? creative(wiz().creativeId) : null);
 
 function plan() {
   const c = spot();
-  return { category: c?.category, freq: wiz().freq, duration: c?.duration || 10, start: wiz().start, end: wiz().end };
+  return { category: c?.category, companyId: wiz().companyId, segment: segmentOf(c), freq: wiz().freq, duration: c?.duration || 10, start: wiz().start, end: wiz().end };
 }
 
 const datesValid = () => {
@@ -70,9 +71,12 @@ function pruneSelection() {
   const rows = new Map(screenRows().map((r) => [r.s.id, r]));
   const before = wiz().screenIds.length;
   const full = wiz().screenIds.filter((id) => rows.get(id)?.availability.reason === 'full').length;
+  const taken = wiz().screenIds.filter((id) => rows.get(id)?.availability.reason === 'taken').length;
   wiz().screenIds = wiz().screenIds.filter((id) => rows.get(id)?.availability.ok);
   const dropped = before - wiz().screenIds.length;
-  if (dropped) {
+  if (dropped && taken) {
+    toast(tr('Βγήκαν οθόνες από την επιλογή: σε αυτά τα φαρμακεία το είδος είναι εξαντλημένο.', 'Screens were removed from the selection: the product type is sold out in those pharmacies.'), 'info');
+  } else if (dropped) {
     toast(tr(
       `${dropped === 1 ? 'Μία οθόνη βγήκε' : dropped + ' οθόνες βγήκαν'} από την επιλογή: ${full ? 'δεν έχουν ελεύθερο χρόνο για αυτό το πρόγραμμα' : 'το φαρμακείο δεν δέχεται αυτή την κατηγορία'}.`,
       `${dropped === 1 ? 'One screen was' : dropped + ' screens were'} removed from the selection: ${full ? 'no free airtime for this schedule' : 'the pharmacy does not accept this category'}.`), 'info');
@@ -156,7 +160,9 @@ function stepScreens() {
 
   const list = shown.map(({ s, availability }) => {
     const off = !availability.ok;
-    const reason = availability.reason === 'full'
+    const reason = availability.reason === 'taken'
+      ? tr(`Εξαντλημένο: άλλη εταιρεία διαφημίζει «${L(SEGMENTS[c.category][segmentOf(c)])}» έως ${date(availability.until)}`, `Sold out: another company advertises "${L(SEGMENTS[c.category][segmentOf(c)])}" until ${date(availability.until)}`)
+      : availability.reason === 'full'
       ? tr('Γεμάτη αυτές τις ημερομηνίες', 'Full on these dates')
       : availability.reason === 'category' ? tr(`Το φαρμακείο δεν δέχεται: ${L(CATEGORIES[c.category].short)}`, `The pharmacy does not accept: ${L(CATEGORIES[c.category].short)}`) : '';
     const price = weeklyScreenPrice(s.quality.tier, w.freq, c.duration, state.pricing);

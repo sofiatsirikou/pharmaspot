@@ -23,6 +23,7 @@ export const DEFAULT_PRICING = Object.freeze({
   vatPct: 24,
   pharmacySharePct: 45,
   capacity: 1200, // ad-seconds per hour that one screen may carry
+  screenRent: 15, // EUR a month for a screen a pharmacy rents from the platform
 });
 
 /** A deep, editable copy of the default parameters. */
@@ -34,6 +35,7 @@ export const clonePricing = (p = DEFAULT_PRICING) => ({
   vatPct: p.vatPct,
   pharmacySharePct: p.pharmacySharePct,
   capacity: p.capacity,
+  screenRent: p.screenRent ?? 15,
 });
 
 const roundHalfUp = (n) => Math.floor(n + 0.5);
@@ -148,6 +150,7 @@ export function validatePricing(p) {
   }
   if (!(Number(p.vatPct) >= 0 && Number(p.vatPct) <= 100)) problems.push('vatPct');
   if (!(Number(p.pharmacySharePct) >= 0 && Number(p.pharmacySharePct) <= 100)) problems.push('pharmacySharePct');
+  if (!(Number(p.screenRent ?? 15) >= 0)) problems.push('screenRent');
   if (!Number.isInteger(Number(p.capacity)) || Number(p.capacity) < 60 || Number(p.capacity) > 3600) problems.push('capacity');
   return [...new Set(problems)];
 }

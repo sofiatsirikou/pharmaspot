@@ -8,6 +8,7 @@ import { scoreScreen } from './core/quality.js';
 import { quote, clonePricing, validatePricing, fitsCapacity, DEFAULT_PRICING } from './core/pricing.js';
 import { phaseOf, peakLoad, playsOn, scheduledPlays, airingScreenIds } from './core/schedule.js';
 import { checkCreative, categoryAllowed, isCompliant, requiredAttestations, attestationsComplete, CATEGORIES } from './core/compliance.js';
+import { segmentOf, exclusivityHolder } from './core/segments.js';
 import { templateById, DEFAULT_MEDIA, defaultPackshot } from './core/templates.js';
 import { hasVisual } from './core/coach.js';
 import { buildAccounts, accountFor } from './core/auth.js';
@@ -280,9 +281,11 @@ export function bookable(c) {
 
 export const phase = (c) => phaseOf(c, today());
 
-/** Is the screen free for this plan? { ok, reason: 'category' | 'full' | null, load } */
+/** Is the screen free for this plan? { ok, reason: 'category' | 'taken' | 'full' | null, load, until } */
 export function screenAvailability(s, plan, excludeId = null) {
   if (plan.category && s.pharmacy.prefs.accept[plan.category] === false) return { ok: false, reason: 'category', load: 0 };
+  const holder = exclusivityHolder(s.pharmacyId, plan, state.campaigns, pharmacyOfScreen, excludeId);
+  if (holder) return { ok: false, reason: 'taken', load: 0, until: holder.end };
   const load = peakLoad(s.id, s.pharmacyId, plan.start, plan.end, state.campaigns, excludeId);
   if (!fitsCapacity(load, plan.freq, plan.duration, state.pricing)) return { ok: false, reason: 'full', load };
   return { ok: true, reason: null, load };
@@ -350,7 +353,7 @@ export function submitCampaign(data) {
   const draft = saveDraft(data);
   for (const id of draft.screenIds) {
     const s = screen(id);
-    const ok = s && screenAvailability(s, { category: source.category, freq: draft.freq, duration: source.duration, start: draft.start, end: draft.end }, draft.id).ok;
+    const ok = s && screenAvailability(s, { category: source.category, companyId: draft.companyId, segment: segmentOf(source), freq: draft.freq, duration: source.duration, start: draft.start, end: draft.end }, draft.id).ok;
     if (!ok) throw new Error('screen-unavailable');
   }
   draft.status = 'review';
@@ -434,6 +437,13 @@ export function setPreference(pharmacyId, kind, category, value) {
   } else if (kind === 'auto') {
     p.prefs.auto[category] = Boolean(value) && p.prefs.accept[category] !== false;
   }
+  save();
+}
+
+export function setScreenRented(pharmacyId, screenId, rented) {
+  const p = pharmacy(pharmacyId);
+  if (!p || !screensOf(pharmacyId).some((s) => s.id === screenId)) return;
+  p.rented = { ...p.rented, [screenId]: Boolean(rented) };
   save();
 }
 
