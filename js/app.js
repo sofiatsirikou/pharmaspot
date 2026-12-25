@@ -53,6 +53,7 @@ const NAV = {
     ['home', 'chart', ['Επισκόπηση', 'Overview']],
     ['review', 'shield', ['Ουρά ελέγχου', 'Review queue']],
     ['network', 'pin', ['Δίκτυο', 'Network']],
+    ['rentals', 'screen', ['Ενοικίαση', 'Rental']],
     ['pricing', 'euro', ['Τιμολόγηση', 'Pricing']],
     ['legal', 'scale', ['Νομικά', 'Legal']],
   ],

@@ -1,15 +1,16 @@
 // Network administrator pages: network figures, the review queue and one review.
 
 import { route, go, refresh, setRegion } from '../router.js';
-import { on, esc, icon, toast, emptyState, phaseChip, figure, categoryChip, tierBadge, tierLegend } from '../ui.js';
+import { on, onSubmit, esc, icon, toast, emptyState, phaseChip, figure, categoryChip, tierBadge, tierLegend } from '../ui.js';
 import { tr, L, money, num, pct, count, date, dateRange } from '../i18n.js';
-import { state, campaign, company, screens, phase, campaignQuote, reviewCampaign, checkOf, loadToday, liveCampaignsOn } from '../store.js';
+import { state, campaign, company, screens, screensOf, requestsFor, pharmacyFee, setPricing, phase, campaignQuote, reviewCampaign, checkOf, loadToday, liveCampaignsOn, today } from '../store.js';
 import { renderSpot, bezel } from '../spot.js';
 import { decisionSummary } from '../core/schedule.js';
 import { CATEGORIES } from '../core/compliance.js';
 import { templateById } from '../core/templates.js';
 import { attachVideos } from '../media.js';
 import { REGIONS } from '../seed.js';
+import { feeInMonth, rentalSummary } from '../core/rental.js';
 import { nameOf, campaignSpot, findingsList, mandatoryList, attestationList, complianceChip, priceBreakdown, reachFigures, campaignRow, campaignTableHead } from './parts.js';
 
 const inReview = () => state.campaigns.filter((c) => c.status === 'review').sort((a, b) => (a.submittedOn > b.submittedOn ? 1 : -1));
@@ -240,6 +241,71 @@ on('review-decide', (el) => {
   go('review/' + c.id);
 });
 
+/* ================================================================== screen rental */
+
+/** Every pharmacy that rents at least one screen, with what is taken from its fee. */
+function rentals() {
+  const rent = state.pricing.screenRent ?? 15;
+  return state.pharmacies.map((p) => {
+    const count = screensOf(p.id).filter((s) => p.rented?.[s.id]).length;
+    const income = requestsFor(p.id).filter((c) => c.decisions[p.id].status === 'accepted')
+      .reduce((sum, c) => sum + feeInMonth(pharmacyFee(c, p.id), c.start, c.end, today()), 0);
+    return { p, count, income, ...rentalSummary(income, count, rent) };
+  }).filter((r) => r.count > 0);
+}
+
+const rentalsView = {
+  title: () => tr('Ενοικίαση οθονών', 'Screen rentals'),
+  render() {
+    const rent = state.pricing.screenRent ?? 15;
+    const list = rentals();
+    const total = (key) => list.reduce((sum, r) => sum + r[key], 0);
+    const rows = list.map((r) => `<tr>
+      <td><span class="ledger__main">${esc(L(r.p.name))}</span><span class="ledger__sub">${esc(L(r.p.city))}</span></td>
+      <td class="right">${r.count}</td>
+      <td class="right nowrap">${money(r.rent)}</td>
+      <td class="right nowrap">${money(r.income)}</td>
+      <td class="right nowrap">${money(r.charged)}</td>
+    </tr>`).join('');
+    return `
+      <header class="page__head"><div>
+        <h1>${esc(tr('Ενοικίαση οθονών', 'Screen rentals'))}</h1>
+        <p class="lede">${esc(tr('Ποια φαρμακεία νοικιάζουν οθόνη από το PharmScreen και πόσα εισπράττονται. Το ενοίκιο αφαιρείται από την αμοιβή του φαρμακείου και δεν την ξεπερνά ποτέ.', 'Which pharmacies rent a screen from PharmScreen and what is collected. The rent comes out of the pharmacy fee and never exceeds it.'))}</p>
+      </div></header>
+      <form class="panel" data-submit="rent-price" novalidate>
+        <div class="field"><label class="field__label" for="rent-price">${esc(tr('Ενοίκιο ανά οθόνη τον μήνα (€)', 'Rent per screen a month (€)'))}</label>
+          <input class="input" type="number" id="rent-price" name="screenRent" min="0" step="1" value="${esc(rent)}" style="max-width:10rem"></div>
+        <button type="submit" class="btn btn--primary" style="margin-top:.75rem">${esc(tr('Αποθήκευση τιμής', 'Save price'))}</button>
+      </form>
+      <dl class="figures" style="margin-top:1.5rem">
+        ${figure(tr('Φαρμακεία με ενοίκιο', 'Renting pharmacies'), num(list.length))}
+        ${figure(tr('Νοικιασμένες οθόνες', 'Rented screens'), num(total('count')))}
+        ${figure(tr('Ενοίκια τον μήνα', 'Rent a month'), money(total('rent')))}
+        ${figure(tr('Εισπράττονται', 'Collected'), money(total('charged')), tr('επόμενες 30 ημέρες, εκτίμηση', 'next 30 days, estimate'))}
+      </dl>
+      <section class="section">
+        <div class="section__head"><h2>${esc(tr('Ανά φαρμακείο', 'By pharmacy'))}</h2></div>
+        ${list.length ? `<div class="tablewrap"><table class="ledger">
+          <thead><tr><th>${esc(tr('Φαρμακείο', 'Pharmacy'))}</th><th class="right">${esc(tr('Οθόνες', 'Screens'))}</th><th class="right">${esc(tr('Ενοίκιο', 'Rent'))}</th><th class="right">${esc(tr('Αμοιβή 30 ημερών', 'Fee, 30 days'))}</th><th class="right">${esc(tr('Εισπράττεται', 'Collected'))}</th></tr></thead>
+          <tbody>${rows}</tbody></table></div>`
+    : emptyState(tr('Καμία ενοικίαση ακόμη', 'No rentals yet'), tr('Όταν ένα φαρμακείο νοικιάσει οθόνη από την καρτέλα του «Ενοικίαση», θα εμφανιστεί εδώ.', 'When a pharmacy rents a screen from its Rental tab, it appears here.'), '')}
+      </section>`;
+  },
+};
+
+onSubmit('rent-price', (form) => {
+  const value = Number(String(new FormData(form).get('screenRent')).replace(',', '.') || NaN);
+  try {
+    setPricing({ ...state.pricing, screenRent: value });
+  } catch {
+    toast(tr('Γράψε μια έγκυρη τιμή, 0 ή μεγαλύτερη.', 'Enter a valid price, 0 or more.'), 'error');
+    return;
+  }
+  toast(tr('Η τιμή ενοικίασης αποθηκεύτηκε.', 'The rent was saved.'));
+  refresh();
+});
+
 const ADMIN = ['admin'];
+route('rentals', { view: rentalsView, roles: ADMIN, nav: 'rentals' });
 route('review', { view: queueView, roles: ADMIN, nav: 'review' });
 route('review/:id', { view: reviewView, roles: ADMIN, nav: 'review' });
